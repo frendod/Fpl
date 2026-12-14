@@ -1,4 +1,4 @@
-/* nav.js — nav-2026-10-25a
+/* nav.js — nav-2026-12-14a
  *
  * The site menu, in one place. Every page has a placeholder:
  *
@@ -26,7 +26,12 @@
  * setLang() already does. Relabelling never rebuilds the buttons, so the
  * listeners index.html attached survive a language switch.
  *
- * Styling stays with each page (.tabs / .tab), as it was.
+ * It also carries the shared header look (SITE_CSS below): the stamp line,
+ * the theme and language toggles, the title and, on phones, a one-row
+ * scrolling menu with the current tab centred. The header markup stays in
+ * each page; this sheet is added after the page's own styles, so where both
+ * style the same element at the same strength, this one wins. Page-specific
+ * pieces (tab colours, light-mode outlines) still live in each page.
  *
  * It also draws the site's blue-and-white ball: every ⚽ in a page title
  * (h1, .epc-title) is redrawn with its dark patches turned blue. This used to
@@ -34,7 +39,49 @@
  * nav.js, in both themes.
  */
 (function(){
-  const NAV_BUILD = 'nav-2026-10-25a';
+  const NAV_BUILD = 'nav-2026-12-14a';
+
+  /* ── SHARED HEADER STYLE ───────────────────────────────── */
+  const SITE_CSS = `
+.masthead-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);min-width:0;line-height:1.4}
+.langtoggle,.themtoggle{display:flex;gap:0;flex-shrink:0;border-radius:3px;overflow:hidden}
+.langbtn,.themebtn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
+.langbtn:hover,.themebtn:hover{color:var(--paper)}
+/* Fixed gold, not var(--accent): index.html fades --accent toward white as the
+   season's live data takes over, which left the active EN button white on white
+   in light mode. Selected = solid gold + bold black, as for tabs. */
+.langbtn[aria-pressed="true"],.themebtn[aria-pressed="true"]{background:#d9a441;color:#000;font-weight:700}
+.masthead h1,.epc-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em}
+:where(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid #2f80ff;outline-offset:2px}
+@media (max-width:600px){
+  /* Menu: one row that scrolls sideways instead of five wrapped rows. */
+  nav.tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent);
+            mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent)}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .tab{flex:none;font-size:12px;letter-spacing:.04em;padding:10px 14px}
+  /* Stamp line: build stamp only, one line. It stays visible on phones because
+     it is the first check after a deploy. */
+  .masthead-row{gap:10px}
+  .masthead-row > div:last-child{gap:8px !important}   /* beats the pages' inline 12px */
+  .eyebrow{font-size:0;letter-spacing:0;white-space:nowrap}
+  .eyebrow #buildStamp{font-size:9.5px;letter-spacing:0}
+  .langbtn,.themebtn{font-size:12px;padding:9px 11px}
+  /* index.html: evidence blend and the about (i) line go; the status dot
+     moves up beside the title. */
+  .masthead-hero{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .masthead-meta{width:auto;margin:0}
+  .masthead-meta .evidence,.data-status-label,.masthead-bottom{display:none}
+  .data-status-icon{font-size:18px}
+}`;
+  if (!document.getElementById('site-css')) {
+    const st = document.createElement('style');
+    st.id = 'site-css';
+    st.textContent = SITE_CSS;
+    document.head.appendChild(st);
+  }
 
   /* view: a view inside index.html.  href: a separate page.  page: matches data-page. */
   const NAV = [
@@ -88,6 +135,23 @@
   }
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+
+  /* On phones, keep the current tab in view: centre it in the scrolling row.
+     Re-run once fonts load (widths change) and whenever index.html switches
+     view (it moves aria-selected between the buttons). */
+  function centre(){
+    if (window.innerWidth > 600) return;
+    const a = nav.querySelector('[aria-selected="true"]');
+    if (!a) return;
+    const d = a.getBoundingClientRect().left - nav.getBoundingClientRect().left
+            - (nav.clientWidth - a.offsetWidth) / 2;
+    nav.scrollLeft += d;
+  }
+  requestAnimationFrame(centre);
+  window.addEventListener('load', centre);
+  window.addEventListener('resize', centre);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
+  new MutationObserver(centre).observe(nav, { subtree:true, attributes:true, attributeFilter:['aria-selected'] });
 
   window.SiteNav = { build: NAV_BUILD, relabel: label };
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* xp-test.mjs — xptest-2026-09-10a
+/* xp-test.mjs — xptest-2026-12-14a
  *
  * Behavioural test for the expected-points engine in index.html.
  *
@@ -83,6 +83,19 @@ console.log('legs:', M2.xpFixtures(p2,5).map(f=>f.xp));
 const M3 = fn(fixtures, {nextGW:5}, {currentEvent:6}, clamp);
 eq('userTeam.currentEvent wins when a squad is loaded', M3.xpNextGW(), 7);
 eq('GW7 then reads as the next GW and splits', M3.projectedPoints(p,7), 5.0);
+// app-2026-12-14c: the later of the two anchors wins, whichever is stale
+const M4 = fn(fixtures, {nextGW:8}, {currentEvent:6}, clamp);
+eq('a lagging team cannot pull xP back a week', M4.xpNextGW(), 8);
+
+/* ── NEXT GAMEWEEK FROM THE CLOCK ───────────────────────────────────────
+ * A stale bootstrap still flags last week's is_next; deadline_time does not
+ * go stale, so the first deadline still ahead wins. */
+const NG = new Function(grab('nextGWFromEvents') + '\nreturn nextGWFromEvents;')();
+const ago = h => new Date(Date.now() - h * 36e5).toISOString();
+const evs = [{id:14, deadline_time: ago(24*9)}, {id:15, deadline_time: ago(24*2)}, {id:16, deadline_time: ago(-24*4)}];
+eq('stale flag (GW15) loses to the clock (GW16)', NG(evs, 15), 16);
+eq('fresh flag agrees with the clock',            NG(evs, 16), 16);
+eq('past the last deadline the flag stands',      NG(evs.slice(0,2), 15), 15);
 
 /* ── HORIZON ────────────────────────────────────────────────────────────
  * The window the squad is built for. The rule that matters: a played
@@ -94,15 +107,15 @@ const grabConst = name => {
   if (i < 0) throw new Error('missing const ' + name);
   return src.slice(i, src.indexOf(';', i) + 1);
 };
-const H = new Function('state','bootstrap','clamp','xiSpan','xiStart',
-  grabConst('XI_SPAN_MIN') + '\n'
+const H = new Function('state','bootstrap','clamp','xiSpan','xiStart','userTeam',
+  grabConst('XI_SPAN_MIN') + '\n' + grab('xpNextGW') + '\n'
   + grab('lastGW') + '\n' + grab('xiMaxSpan') + '\n' + grab('xiSpanEff') + '\n'
   + grab('xiStartGW') + '\n' + grab('xiGWs')
   + '\nreturn {lastGW,xiMaxSpan,xiSpanEff,xiStartGW,xiGWs};');
 
 const boot = { events: Array.from({length:38},(_,i)=>({id:i+1})) };
 const win = (nextGW, span, start) =>
-  H({nextGW}, boot, clamp, span, start).xiGWs();
+  H({nextGW}, boot, clamp, span, start, {}).xiGWs();
 
 const same = (label, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);

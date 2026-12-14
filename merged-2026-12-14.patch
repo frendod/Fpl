@@ -1,0 +1,866 @@
+diff --git a/fixture-targets.html b/fixture-targets.html
+index 8036885..1ee1784 100644
+--- a/fixture-targets.html
++++ b/fixture-targets.html
+@@ -1,35 +1,35 @@
+ <!DOCTYPE html>
+-<html lang="en" data-build="targets-2026-10-25a">
++<html lang="en" data-build="targets-2026-12-14b">
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="theme-color" content="#10151c">
+-<meta name="build" content="targets-2026-10-25a">
++<meta name="build" content="targets-2026-12-14b">
+ <title>Fixture Targets — FPL Model</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+ <style>
+-/* targets-2026-10-25a — companion to index.html, same token system as gw-odds.html */
++/* targets-2026-12-14b — companion to index.html, same token system as gw-odds.html */
+ :root{
+   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
+   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
+   --paper:#ffffff; --dim:#ffffff; --dimmer:#ffffff;
+-  --good:#4ec9a0; --bad:#e5657a; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14);
+-  --d1:#0f6b3f; --d2:#2f8f5b; --d3:#4a5361; --d4:#a33a3f; --d5:#6e1a28;
++  --good:#4ec9a0; --bad:#e5657a; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14); --accent-text:#d9a441;
++  --d1:#0b5d36; --d2:#1f7a4a; --d3:#e2e5ea; --d4:#b3393f; --d5:#6e1420;
+ }
+ .light-theme{
+   --ink:#ffffff; --panel:#f5f5f5; --panel2:#eaeaea;
+   --line:rgba(0,0,0,.12); --line2:#000;   /* outlines black in light mode, as on index.html */
+   --paper:#000000; --dim:#000000; --dimmer:#000000;
+-  --good:#1d7c5c; --bad:#c92f2f; --accent:#9a6a12; --accent-soft:rgba(217,164,65,.18);
++  --good:#1d7c5c; --bad:#b02a2a; --accent:#d9a441; --accent-soft:rgba(217,164,65,.18); --accent-text:#7a5200;
+ }
+ *{box-sizing:border-box;margin:0;padding:0}
+ html{-webkit-text-size-adjust:100%}
+ body{background:var(--ink);color:var(--paper);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;overscroll-behavior-y:none}
+ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(180deg,transparent 0 39px,rgba(232,228,220,.022) 39px 40px)}
+-.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 40px calc(16px + env(safe-area-inset-left))}
++.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 40px calc(20px + env(safe-area-inset-left))}
+ 
+ .masthead{margin-bottom:6px}
+ .masthead-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@@ -38,18 +38,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
+ .langbtn[aria-pressed="true"]{background:var(--accent);color:#000;font-weight:700}
+ .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--dim)}
+ h1{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,54px);font-weight:400;line-height:1;margin-top:6px}
+-h1 em{font-style:italic;color:var(--accent)}
++h1 em{font-style:italic;color:var(--accent-text)}
+ img.ball{display:inline-block}
+ .subline{margin-top:6px;font-size:13.5px}
+ .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+ .tab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:2px;border:1px solid var(--line2);background:transparent;color:var(--dim);text-decoration:none;display:inline-block;line-height:normal}
+-.tab:hover{color:var(--accent)}
++.tab:hover{color:var(--accent-text)}
+ .tab[aria-selected="true"]{background:#d9a441;border-color:#d9a441;color:#000;font-weight:700}
+ @media (hover:none) and (pointer:coarse){ .tab{padding:14px 18px} }
+ 
+ .controls{margin-top:18px;display:flex;gap:16px 26px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+ .ctl label,.ctl .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+-.ctl .val{color:var(--accent);font-weight:600}
++.ctl .val{color:var(--accent-text);font-weight:600}
+ select{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 10px;border:1px solid var(--line2);border-radius:3px;background:var(--panel2);color:var(--paper);cursor:pointer;min-width:150px}
+ .seg{display:flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden}
+ .seg button{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:8px 14px;border:none;background:transparent;color:var(--paper);cursor:pointer}
+@@ -75,6 +75,8 @@ td.ease{font-family:'IBM Plex Mono',monospace;font-weight:600;min-width:92px;pad
+ .bar{height:4px;border-radius:2px;background:var(--line2);margin-top:3px;overflow:hidden}
+ .bar i{display:block;height:100%;background:#d9a441}
+ .cell{display:flex;flex-direction:column;gap:2px;min-width:62px}
++.chip.mid{color:#111}
++.chip.mid.mkt{box-shadow:inset 0 -3px 0 rgba(0,0,0,.55)}
+ .chip{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#fff;border-radius:3px;padding:6px 4px;line-height:1.1;white-space:nowrap}
+ .chip small{font-weight:400;font-size:9.5px;margin-left:3px}
+ .chip.blank{background:transparent;color:var(--paper);border:1px dashed var(--line2);font-weight:400}
+@@ -85,16 +87,16 @@ tr.pl td{border-bottom:1px solid var(--line2);padding:0 0 10px}
+ .pk b{font-weight:600}
+ .pk .pos,.pk .meta{font-family:'IBM Plex Mono',monospace;font-size:11px}
+ .pk .pos{font-size:10px}
+-.pk .xp{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent)}
++.pk .xp{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent-text)}
+ .pk .warn{color:var(--bad);font-weight:600}
+ .pk.none{font-size:12px}
+ 
+ .state{margin-top:40px;text-align:center;font-size:14px}
+ .state .mono{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:8px}
+-.retry{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;padding:9px 18px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:3px;cursor:pointer}
++.retry{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;padding:9px 18px;border:1px solid var(--accent);color:var(--accent-text);background:transparent;border-radius:3px;cursor:pointer}
+ 
+ .notes{margin-top:22px;font-size:13px;line-height:1.6;max-width:820px}
+-.notes h3{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;margin-bottom:6px;color:var(--accent);font-weight:600}
++.notes h3{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;margin-bottom:6px;color:var(--accent-text);font-weight:600}
+ .notes p{margin-bottom:8px}
+ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.7}
+ @media (max-width:640px){
+@@ -129,7 +131,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
+     <h1><span class="ball" id="ball">⚽</span> <span data-i18n="titleA">Fixture</span> <em data-i18n="titleB">targets</em></h1>
+     <div class="subline" id="subline" data-i18n="loading">Loading fixtures…</div>
+     <nav class="tabs" role="tablist" data-page="targets"></nav>
+-    <script src="nav.js"></script>
++    <script src="nav.js?b=nav-2026-12-14a"></script>
+   </div>
+ 
+   <div class="controls" id="controls" style="display:none">
+@@ -177,7 +179,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
+ </div>
+ 
+ <script>
+-const TARGETS_BUILD = 'targets-2026-10-25a';
++const TARGETS_BUILD = 'targets-2026-12-14b';
+ 
+ /* ══ WHAT THIS PAGE DOES ════════════════════════════════
+    One row per club, the next N gameweeks (1–10), easiest first.
+@@ -571,7 +573,7 @@ function render(){
+         const d = s.diff[MODE], o = TEAM[s.opp];
+         const tip = t('cellTitle')(TEAM[s.team].short, o.short, d.toFixed(2), s.fdr, s.lf != null ? s.lf.toFixed(2) : null, s.la != null ? s.la.toFixed(2) : null, s.mkt)
+           + (s.mkt ? t('oddsTip')(s.lf.toFixed(2), s.la.toFixed(2), s.mkt) : '');
+-        return `<span class="chip${s.mkt ? ' mkt' : ''}" style="background:${COL[band(d)]}" title="${esc(tip)}">${esc(o.short)}<small>${s.home ? 'H' : 'A'}</small></span>`;
++        return `<span class="chip${s.mkt ? ' mkt' : ''}${band(d) === 3 ? ' mid' : ''}" style="background:${COL[band(d)]}" title="${esc(tip)}">${esc(o.short)}<small>${s.home ? 'H' : 'A'}</small></span>`;
+       }).join('')}</div></td>`;
+     }
+     h += '</tr>';
+@@ -606,7 +608,13 @@ async function load(){
+     const boot = bundle.bootstrap, fixtures = bundle.fixtures || [];
+     if (!boot || !boot.teams || !boot.elements) throw new Error('bootstrap-static missing');
+     const events = boot.events || [];
+-    const nx = events.find(e => e.is_next) || events.find(e => !e.finished);
++    /* Same rule as index.html's nextGWFromEvents — change both: the later of
++       FPL's flag and the first deadline still ahead, so a stale bootstrap
++       cannot start the window a week early and disagree with the app's xP. */
++    const flagged = events.find(e => e.is_next) || events.find(e => !e.finished);
++    const ahead = events.find(e => e.deadline_time && Date.parse(e.deadline_time) > Date.now());
++    const nxId = Math.max(flagged ? flagged.id : 0, ahead ? ahead.id : 0);
++    const nx = events.find(e => e.id === nxId);
+     if (!nx) throw new Error('no upcoming gameweek');
+     const season = currentSeason();
+     $('seasonLbl').textContent = season.replace('-', '/');
+diff --git a/gw-odds.html b/gw-odds.html
+index 58e4bc0..4a82f07 100644
+--- a/gw-odds.html
++++ b/gw-odds.html
+@@ -10,18 +10,18 @@
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+ <style>
+-/* odds-page-2026-11-20a — companion to index.html, same token system */
++/* odds-page-2026-12-14a — companion to index.html, same token system */
+ :root{
+   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
+   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
+   --paper:#ffffff; --dim:#ffffff; --dimmer:#ffffff;
+-  --good:#4ec9a0; --bad:#e5657a; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14);
++  --good:#4ec9a0; --bad:#e5657a; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14); --accent-text:#d9a441;
+ }
+ .light-theme{
+   --ink:#ffffff; --panel:#f5f5f5; --panel2:#eeeeee;
+   --line:rgba(0,0,0,.12); --line2:#000;   /* outlines black in light mode, as on index.html */
+   --paper:#000000; --dim:#000000; --dimmer:#000000;
+-  --good:#1d7c5c; --bad:#c92f2f; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14);
++  --good:#1d7c5c; --bad:#c92f2f; --accent:#d9a441; --accent-soft:rgba(217,164,65,.14); --accent-text:#7a5200;
+ }
+ *{box-sizing:border-box;margin:0;padding:0}
+ html{-webkit-text-size-adjust:100%}
+@@ -55,12 +55,12 @@ body::before{
+   color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ }
+ .eyebrow a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line2)}
+-.eyebrow a:hover{color:var(--accent);border-color:var(--accent)}
++.eyebrow a:hover{color:var(--accent-text);border-color:var(--accent)}
+ h1{
+   font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;
+   line-height:.98;letter-spacing:-.01em;margin-top:6px;color:var(--paper);
+ }
+-h1 em{font-style:italic;color:var(--accent)}
++h1 em{font-style:italic;color:var(--accent-text)}
+ .subline{
+   margin-top:6px;font-size:13.5px;color:var(--dim);
+   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+@@ -80,7 +80,7 @@ h1 em{font-style:italic;color:var(--accent)}
+   font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--dim);
+   text-decoration:none;padding:6px 10px;border:1px solid var(--line2);border-radius:3px;
+ }
+-.gwnav a:hover{color:var(--accent);border-color:var(--accent)}
++.gwnav a:hover{color:var(--accent-text);border-color:var(--accent)}
+ .gwnav a.disabled{opacity:.3;pointer-events:none}
+ .gwnav .cur{
+   font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--dimmer);
+@@ -92,7 +92,7 @@ h1 em{font-style:italic;color:var(--accent)}
+ .state .mono{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dimmer);margin-top:8px}
+ .retry{
+   margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;
+-  padding:9px 18px;border:1px solid var(--accent);color:var(--accent);background:transparent;
++  padding:9px 18px;border:1px solid var(--accent);color:var(--accent-text);background:transparent;
+   border-radius:3px;cursor:pointer;
+ }
+ .retry:hover{background:var(--accent);color:var(--ink)}
+@@ -125,7 +125,7 @@ h1 em{font-style:italic;color:var(--accent)}
+ }
+ .movecue{
+   font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.02em;
+-  color:var(--accent);line-height:1.5;text-align:center;
++  color:var(--accent-text);line-height:1.5;text-align:center;
+   margin-top:9px;padding:5px 9px;border-radius:3px;background:var(--accent-soft);
+ }
+ 
+@@ -137,7 +137,7 @@ h1 em{font-style:italic;color:var(--accent)}
+ 
+ .score-row{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 12px;flex-wrap:wrap}
+ .score-main{
+-  font-family:'Instrument Serif',serif;font-size:32px;color:var(--accent);letter-spacing:.02em;
++  font-family:'Instrument Serif',serif;font-size:32px;color:var(--accent-text);letter-spacing:.02em;
+ }
+ .score-main.played{color:var(--dimmer);text-decoration:line-through;text-decoration-thickness:1.5px}
+ .score-alt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim)}
+@@ -151,7 +151,7 @@ h1 em{font-style:italic;color:var(--accent)}
+   padding:2px 6px;border-radius:3px;margin-left:2px;text-transform:uppercase;
+ }
+ .result-tag.exact{background:rgba(78,201,160,.16);color:var(--good)}
+-.result-tag.outcome{background:var(--accent-soft);color:var(--accent)}
++.result-tag.outcome{background:var(--accent-soft);color:var(--accent-text)}
+ .result-tag.wrong{background:rgba(229,101,122,.14);color:var(--bad)}
+ .modal-note{
+   text-align:center;font-size:11.5px;color:var(--dim);line-height:1.45;
+@@ -206,7 +206,7 @@ h1 em{font-style:italic;color:var(--accent)}
+ .news-row .who span{font-size:11.5px;margin-left:6px}
+ .news-row .px{font-family:'IBM Plex Mono',monospace;font-size:11.5px;white-space:nowrap}
+ .news-row.out .ic,.news-row.out .px{color:var(--bad)}
+-.news-row.bench .ic,.news-row.bench .px{color:var(--accent)}
++.news-row.bench .ic,.news-row.bench .px{color:var(--accent-text)}
+ .news-row.start .ic,.news-row.start .px{color:var(--good)}
+ .waitnote{font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:center;padding:8px;border:1px dashed var(--line2);border-radius:4px;color:var(--paper)}
+ 
+@@ -237,7 +237,7 @@ footer a{color:var(--dim)}
+     <h1>⚽ <span data-i18n="gwWord">Gameweek</span> <em id="gwNum">—</em> <span data-i18n="oddsWord">odds</span></h1>
+     <div class="subline" id="subline" data-i18n="loadingFixtures">Loading fixtures…</div>
+     <nav class="tabs" role="tablist" data-page="odds"></nav>
+-    <script src="nav.js"></script>
++    <script src="nav.js?b=nav-2026-12-14a"></script>
+   </div>
+ 
+   <div id="content"></div>
+@@ -257,7 +257,7 @@ footer a{color:var(--dim)}
+ </div>
+ 
+ <script>
+-const ODDS_PAGE_BUILD = 'odds-page-2026-11-20a';
++const ODDS_PAGE_BUILD = 'odds-page-2026-12-14a';
+ const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
+ 
+ /* ── I18N ──────────────────────────────────────────────── */
+diff --git a/index.html b/index.html
+index f36698e..ab316a4 100644
+--- a/index.html
++++ b/index.html
+@@ -85,7 +85,7 @@ body::before{
+ /* ─── MASTHEAD ─────────────────────────────────────────── */
+ /* NOTE: safe-area inset must live INSIDE this shorthand. A separate
+    .masthead{padding-top:...} rule above gets clobbered by this one. */
+-.masthead{padding:calc(38px + env(safe-area-inset-top)) 0 0;border-bottom:1px solid var(--line2)}
++.masthead{padding:calc(24px + env(safe-area-inset-top)) 0 0;border-bottom:1px solid var(--line2)}
+ .masthead-bottom{display:flex;gap:20px;align-items:flex-start;margin-top:12px;flex-direction:column}
+ .masthead-content{display:flex;gap:12px;align-items:baseline}
+ .masthead-toggle{cursor:pointer;user-select:none;font-size:14px;color:var(--dim);transition:color .3s}
+@@ -154,6 +154,7 @@ body::before{
+ }
+ .data-status-icon.ok{color:#4fc771}
+ .data-status-icon.warn{color:#e8a040}
++:root.light-theme .data-status-icon.warn{color:#a86400}
+ .data-status-icon.error{color:#e5657a}
+ .data-status-message{
+   display:none;font-size:11px;line-height:1.5;color:var(--paper2);
+@@ -1030,7 +1031,7 @@ select.pln-btn{padding:5px 8px}
+    only the outer corners keep the radius - rounding every box would leave four
+    little notches down the middle of the block. */
+ .fixbox+.fixbox{margin-left:-1px}
+-.fx-ha{font-size:.62em;font-weight:600;margin-left:.5px;letter-spacing:0;opacity:.85}
++.fx-ha{font-size:.62em;font-weight:600;margin-left:.5px;letter-spacing:0}
+ /* With the venue tag a pitch box holds four characters, not three. On a phone
+    card 14cqw left no room for it, so the code steps down to 12cqw there; the
+    15px ceiling still decides the size on any desktop pitch. */
+@@ -1039,17 +1040,16 @@ select.pln-btn{padding:5px 8px}
+ .fixrow .fixbox:first-child{border-radius:2px 0 0 2px}
+ .fixrow .fixbox:last-child{border-radius:0 2px 2px 0}
+ .fixbox.fdr-blank{color:var(--dimmer)}
+-.fdr-easy{background:#2ecc71}
+-.fdr-easier{background:#27ae60}
+-.fdr-mid{background:#e8e8e8}
+-.fdr-harder{background:#c0504d}
+-.fdr-hard{background:#e55555}
+-/* Light theme versions */
+-.fdr-easy.light-theme{background:#4ade80}
+-.fdr-easier.light-theme{background:#22c55e}
+-.fdr-mid.light-theme{background:#ffffff}
+-.fdr-harder.light-theme{background:#ef4444}
+-.fdr-hard.light-theme{background:#f87171}
++/* One fixture-difficulty scale for the whole site (same five colours as
++   Fixture Targets): dark green, green, light grey, red, dark maroon. Text is
++   white on every step but the grey, so each passes 4.5:1. One palette in
++   both page themes (the old dark/light FDR switch is gone). .fixbox/.bd-fdr are named so the text colour beats their
++   own dark default. */
++.fdr-easy,.fixbox.fdr-easy,.bd-fdr.fdr-easy{background:#0b5d36;color:#fff}
++.fdr-easier,.fixbox.fdr-easier,.bd-fdr.fdr-easier{background:#1f7a4a;color:#fff}
++.fdr-mid,.fixbox.fdr-mid,.bd-fdr.fdr-mid{background:#e2e5ea;color:#111}
++.fdr-harder,.fixbox.fdr-harder,.bd-fdr.fdr-harder{background:#b3393f;color:#fff}
++.fdr-hard,.fixbox.fdr-hard,.bd-fdr.fdr-hard{background:#6e1420;color:#fff}
+ .fdr-blank{background:transparent;border:1px dashed var(--line2)}
+ .fix-opp{font-size:15px;color:var(--paper);flex:1}
+ .fix-opp.fix-blank{color:var(--dimmer)}
+@@ -1242,21 +1242,14 @@ select.pln-btn{padding:5px 8px}
+ .fxgrid tbody tr:hover{background:none}
+ .fxgrid tbody tr:hover td:not(.club){filter:brightness(1.25)}
+ .cell{min-width:44px;padding:5px 3px;border-radius:0;font-family:'IBM Plex Mono',monospace;
+-  font-size:9.5px;text-align:center;line-height:1.25}
+-.d1{background:#2ecc71;color:#bff0dd}
+-.d2{background:rgba(46,204,113,.5);color:#a9e2cc}
+-.d3{background:#e8e8e8;color:#2d3748}
+-.d4{background:rgba(229,85,85,.5);color:#f2b5c0}
+-.d5{background:#e55555;color:#ffc9d2}
+-/* Light theme versions */
+-.d1.light-theme{background:#4ade80;color:#000000}
+-.d2.light-theme{background:rgba(78,201,160,.19);color:#000000}
+-.d3.light-theme{background:#ffffff;color:#000000}
+-/* Page light mode: the grid's own FDR theme switch can still be on dark, so
+-   make its text black whichever FDR palette is showing. */
+-:root.light-theme .fxgrid td.cell{color:#000}
+-.d4.light-theme{background:rgba(229,101,122,.19);color:#000000}
+-.d5.light-theme{background:#f87171;color:#000000}
++  font-size:11px;text-align:center;line-height:1.25}
++/* Season Plan grid: the site's one FDR scale (see .fdr-* above). Same colours
++   in both page themes. */
++.d1{background:#0b5d36;color:#fff}
++.d2{background:#1f7a4a;color:#fff}
++.d3{background:#e2e5ea;color:#111}
++.d4{background:#b3393f;color:#fff}
++.d5{background:#6e1420;color:#fff}
+ .d0{background:repeating-linear-gradient(45deg,rgba(229,101,122,.10) 0 4px,transparent 4px 8px);
+   color:var(--bad);box-shadow:inset 0 0 0 1px rgba(229,101,122,.4)}
+ .cell .dbl{display:block;font-size:9px;letter-spacing:.08em;color:var(--live);margin-top:1px}
+@@ -1811,7 +1804,7 @@ tbody tr.dead td:first-child{padding-left:26px}
+   <!-- TABS -->
+   <!-- Menu items come from nav.js — it must load here, before the main script binds .tab clicks. -->
+   <nav class="tabs" role="tablist" id="tabs" data-page="index" hidden></nav>
+-  <script src="nav.js"></script>
++  <script src="nav.js?b=nav-2026-12-14a"></script>
+   <!-- Club shirt icons (shirtSVG). Optional: if it fails to load, shirts are simply left out. -->
+   <script src="shirts.js?b=shirts-2026-10-25c"></script>
+   <!-- Transfer planner rules (FPLPlanner). Optional: if it fails to load, future gameweeks fall back to the current squad. -->
+@@ -1997,7 +1990,7 @@ tbody tr.dead td:first-child{padding-left:26px}
+ 
+ /* App build stamp — bump this whenever index.html changes, so you can confirm
+    which version is live. Shows in the header and logs to the console. */
+-const APP_BUILD = 'app-2026-10-31b';
++const APP_BUILD = 'app-2026-12-14c';
+ 
+ /* ══ I18N ══════════════════════════════════════════════
+    Every user-facing string keyed here. t(key) returns it in
+@@ -2119,7 +2112,7 @@ const I18N={
+     thPlayer:'Player', thPos:'Pos', thPrice:'Price', thScore:'Score', thMins:'Mins', thFPL:'FPL',
+     thDefcon:'DefCon', thOwned:'Owned', thMom:'Momentum', thForm:'Form', thFDR:'FDR',
+     thXP:'xP', thXP3:'xP3',
+-    xpTip:'Projected points for the coming gameweek. FPL\u2019s own expected points, zero on a blank.',
++    xpTip:'Projected points for the coming gameweek from the site\u2019s xP model: FPL scoring rules applied to expected minutes, xG, xA, clean sheets, defensive contributions and bonus. Zero on a blank.',
+     xp3Tip:n=>'Expected points across the next '+n+' gameweeks, fixture by fixture. Doubles count twice, blanks as nothing.',
+     sumXP:'xP next', sumXP3:'next 3',
+     xpmPending:(st,err)=>'xP model '+(st==='loading'?'still loading':'not available'+(err?' ('+err+')':''))+' \u2014 showing the FPL-based projection meanwhile.',
+@@ -2179,7 +2172,6 @@ const I18N={
+     highlight5Good:'Highlight 5+ week good runs',
+     legEasy:'easy', legEven:'even', legHard:'hard', legBlank:'blank', legDouble:'double', legHome:'home', legAway:'away', legDeadline:'chip deadline',
+     leg2:'easier', leg4:'harder',
+-    fdrDark:'Dark', fdrLight:'Light', fdrTheme:'FDR theme',
+     club:'Club',
+     chipWindows:'Chip windows', chipMeta:d=>'Two sets of four · first expires at the GW'+d+' deadline',
+     firstSet:'First set', secondSet:'Second set',
+@@ -2287,9 +2279,10 @@ const I18N={
+     mtRollNote:prevGw=>'Showing your Gameweek '+prevGw+' squad and captain, no chip played, scored against this gameweek. The total above is what THIS would have scored.',
+     mtRollActual:'What you actually scored',
+     mtAutosub:'autosub', mtSubIn:'\u2713 sub',
+-    mtXpNext:"xP = expected points, FPL's own estimate for this gameweek.",
+-    mtXpLater:gw=>'xP = expected points. Beyond next gameweek FPL publishes no figure, so this is a '
+-      +'guesstimate: its GW '+gw+' estimate nudged \u00b115% by fixture difficulty. Treat as indicative.',
++    mtXpNext:'xP = expected points from the site\u2019s model for this gameweek: FPL scoring rules applied to expected minutes, xG, xA, clean sheets and bonus.',
++    mtXpLater:gw=>'xP = expected points from the site\u2019s model, projected the same way as GW '+gw
++      +'. The further ahead, the less certain: team news and form can still change it.',
++    mtXpFallback:'xP = expected points. The site\u2019s model has not loaded, so for now this is FPL\u2019s own estimate adjusted for fixture difficulty.',
+     mtSquadNote:' Squad shown is your current one.',
+     sqStarting:'Starting XI', sqBench:'Bench', sqSquad:'Full squad (15)',
+     sqBudget:'Budget', sqRemaining:'Left', sqClubs:'Clubs', sqXIScore:'XI score', sqXIxP:'XI xP per GW',
+@@ -2432,7 +2425,7 @@ const I18N={
+     thPlayer:'Jugador', thPos:'Pos', thPrice:'Precio', thScore:'Puntos', thMins:'Min', thFPL:'FPL',
+     thDefcon:'DefCon', thOwned:'Propiedad', thMom:'Impulso', thForm:'Forma', thFDR:'FDR',
+     thXP:'xP', thXP3:'xP3',
+-    xpTip:'Puntos proyectados para la pr\u00f3xima jornada. Los puntos esperados de FPL; cero si no hay partido.',
++    xpTip:'Puntos proyectados para la pr\u00f3xima jornada seg\u00fan el modelo xP del sitio: las reglas de puntuaci\u00f3n de FPL aplicadas a minutos esperados, xG, xA, porter\u00edas a cero, contribuciones defensivas y bonus. Cero si no hay partido.',
+     xp3Tip:n=>'Puntos esperados en las pr\u00f3ximas '+n+' jornadas, partido a partido. Los dobles cuentan dos veces y las jornadas en blanco no cuentan.',
+     sumXP:'xP pr\u00f3x.', sumXP3:'pr\u00f3x. 3',
+     xpmPending:(st,err)=>'Modelo xP '+(st==='loading'?'cargando':'no disponible'+(err?' ('+err+')':''))+' \u2014 mientras, se muestra la proyecci\u00f3n basada en FPL.',
+@@ -2491,7 +2484,6 @@ const I18N={
+     highlight5Good:'Destacar rachas de 5+ semanas fáciles',
+     legEasy:'fácil', legEven:'igualado', legHard:'difícil', legBlank:'sin partido', legDouble:'doble', legHome:'casa', legAway:'fuera', legDeadline:'límite de comodín',
+     leg2:'más fácil', leg4:'más difícil',
+-    fdrDark:'Oscuro', fdrLight:'Claro', fdrTheme:'Tema FDR',
+     club:'Club',
+     chipWindows:'Ventanas de comodines', chipMeta:d=>'Dos juegos de cuatro · el primero caduca en el límite de la J'+d,
+     firstSet:'Primer juego', secondSet:'Segundo juego',
+@@ -2597,10 +2589,10 @@ const I18N={
+     mtRollNote:prevGw=>'Mostrando tu plantilla y capit\u00e1n de la Jornada '+prevGw+', sin comod\u00edn, puntuados en esta jornada. El total de arriba es lo que ESTO habr\u00eda anotado.',
+     mtRollActual:'Lo que anotaste realmente',
+     mtAutosub:'suplencia', mtSubIn:'\u2713 entra',
+-    mtXpNext:'xP = puntos esperados, la estimaci\u00f3n de la propia FPL para esta jornada.',
+-    mtXpLater:gw=>'xP = puntos esperados. M\u00e1s all\u00e1 de la pr\u00f3xima jornada la FPL no publica cifras, '
+-      +'as\u00ed que esto es una estimaci\u00f3n aproximada: su c\u00e1lculo de la J'+gw
+-      +' ajustado \u00b115% seg\u00fan la dificultad del calendario. T\u00f3malo como orientativo.',
++    mtXpNext:'xP = puntos esperados seg\u00fan el modelo del sitio para esta jornada: las reglas de puntuaci\u00f3n de FPL aplicadas a minutos esperados, xG, xA, porter\u00edas a cero y bonus.',
++    mtXpLater:gw=>'xP = puntos esperados seg\u00fan el modelo del sitio, proyectados igual que la J'+gw
++      +'. Cuanto m\u00e1s lejos, menos seguro: las noticias del equipo y la forma a\u00fan pueden cambiarlo.',
++    mtXpFallback:'xP = puntos esperados. El modelo del sitio no se ha cargado, as\u00ed que por ahora es la estimaci\u00f3n de la propia FPL ajustada por la dificultad del calendario.',
+     mtSquadNote:' La plantilla mostrada es la actual.',
+     sqStarting:'Once inicial', sqBench:'Suplentes', sqSquad:'Plantilla (15)',
+     sqBudget:'Presupuesto', sqRemaining:'Resto', sqClubs:'Clubes', sqXIScore:'Puntos XI', sqXIxP:'xP del XI por jornada',
+@@ -2734,7 +2726,6 @@ let fields={defcon:null,defconParts:[],starts:false};
+ let diag={};
+ let scoreCtx=null;             // weights and denominators from the last build(), for the modal
+ let highlightGood5Weeks=false;  // toggle for highlighting 5+ week good fixture runs
+-let fdrTheme='dark';  // 'dark' or 'light' theme for fixture difficulty colors
+ 
+ /* Escape a value before it goes into an innerHTML string. Team names come from
+    FPL and are manager-supplied, so they cannot be trusted as markup. */
+@@ -2969,17 +2960,29 @@ function lookupU(map,p){
+ }
+ 
+ /* ══ SEASON STATE ══════════════════════════════════════ */
++/* The next gameweek, read off the clock as well as FPL's flags. is_next is
++   only as fresh as the bootstrap that carries it, and that can come from the
++   CDN, data.json or last visit's cache. deadline_time never changes, so the
++   first deadline still ahead is right whatever the copy's age. The later of
++   the two wins; past the final deadline the flags are all there is.
++   fixture-targets.html carries the same rule (nextGWFromEvents) — change both. */
++function nextGWFromEvents(evs,flagged){
++  const now=Date.now();
++  const ahead=(evs||[]).find(e=>e.deadline_time&&Date.parse(e.deadline_time)>now);
++  return Math.max(flagged||1,ahead?ahead.id:0);
++}
+ function readState(bs){
+   const evs=bs.events||[];
+   const played=evs.filter(e=>e.finished).length;
+   const totalMins=bs.elements.reduce((s,p)=>s+(p.minutes||0),0);
+   const nextEv=evs.find(e=>e.is_next)||evs.find(e=>e.is_current)||evs.find(e=>!e.finished);
+   const gwPlayed=totalMins===0?0:played;
++  const nextGW=nextGWFromEvents(evs,nextEv?nextEv.id:(played+1));
+   const liveWeight=clamp(gwPlayed/RAMP_GWS,0,1);
+   let mode='live';
+   if(gwPlayed===0)mode='cold';
+   else if(liveWeight<1)mode='blend';
+-  return{mode,gwPlayed,liveWeight,nextGW:nextEv?nextEv.id:(played+1)};
++  return{mode,gwPlayed,liveWeight,nextGW};
+ }
+ 
+ function probe(elements,names){
+@@ -3499,6 +3502,7 @@ function build(){
+   filtered=players.slice();
+ 
+   xiBuildSeq++;                 // horizon cache is keyed on this
++  xpAnchorBuilt=xpNextGW();
+   diag.matched=raw.filter(p=>p.matchedU).length;
+   diag.matchedPrior=raw.filter(p=>p.matchedPrior).length;
+   diag.pool=raw.length;
+@@ -3775,6 +3779,9 @@ async function loadUserTeam(fplId, bust){
+     // Name, id, chip and rank now render under the total inside renderUserTeam,
+     // so the panel header no longer repeats them.
+     $('teamMeta').textContent='';
++    // The team can move the xP anchor (a stale bootstrap); if it did, every
++    // precomputed xP is a week out, so rebuild rather than show two weeks.
++    if(players.length&&xpAnchorBuilt!==null&&xpNextGW()!==xpAnchorBuilt){ build(); renderAll(); }
+     renderUserTeam();
+     
+     // Hand the leagues off to the My Leagues tab. They arrive on the entry
+@@ -3860,7 +3867,7 @@ function getFDRClass(difficulty){
+   else if(difficulty===5)baseClass='fdr-hard';
+   else baseClass='fdr-mid'; // default to mid
+   
+-  return baseClass+(fdrTheme==='light'?' light-theme':'');
++  return baseClass;
+ }
+ 
+ // Switch the MY TEAM view to another gameweek.
+@@ -3958,10 +3965,17 @@ const XP_FDR_MULT={
+ /* The gameweek being projected FROM. My Team pins this to the squad it has
+    loaded; everywhere else the season state is the authority. */
+ function xpNextGW(){
++  /* One anchor for every xP on the site: the later of the season's next
++     gameweek and the loaded team's. They agree unless one source is stale,
++     and the later one is never the stale one. */
++  const season=state.nextGW||1;
+   if(typeof userTeam!=='undefined'&&userTeam&&userTeam.currentEvent)
+-    return userTeam.currentEvent+1;
+-  return state.nextGW||1;
++    return Math.max(season,userTeam.currentEvent+1);
++  return season;
+ }
++/* The anchor the last build() projected from. A team load that moves it
++   triggers a rebuild, so the table, Picks and Best XI follow My Team. */
++let xpAnchorBuilt=null;
+ 
+ /* Reserved seam for the odds correction. Returns a multiplier on one
+    fixture's expected points. Inert until a capture exists. */
+@@ -5082,7 +5096,8 @@ function renderUserTeam(){
+   if(fut){
+     const oneAhead=userTeam.gw<=(userTeam.currentEvent||0)+1;
+     html+='<div class="xp-note">'
+-      +(oneAhead?t('mtXpNext'):t('mtXpLater')((userTeam.currentEvent||0)+1))
++      +(typeof XPD!=='undefined'&&XPD.status!=='ready'?t('mtXpFallback')
++        :oneAhead?t('mtXpNext'):t('mtXpLater')((userTeam.currentEvent||0)+1))
+       +(plnWeek?t('plnSquadNote'):t('mtSquadNote'))
+       +'</div>';
+   }
+@@ -5815,14 +5830,14 @@ function lastGW(){
+    fixtures that will never be played. The stored preference is left alone so
+    it comes back intact next season; only the effective span is clamped. */
+ function xiMaxSpan(){
+-  return clamp(lastGW()-(state.nextGW||1)+1, XI_SPAN_MIN, XI_SPAN_MAX);
++  return clamp(lastGW()-xpNextGW()+1, XI_SPAN_MIN, XI_SPAN_MAX);
+ }
+ function xiSpanEff(){ return clamp(xiSpan, XI_SPAN_MIN, xiMaxSpan()); }
+ 
+ /* The window has to fit inside the season, so the start is pulled back if a
+    long span would push it off the end rather than silently scoring blanks. */
+ function xiStartGW(){
+-  const lo=state.nextGW||1, hi=Math.max(lo,lastGW()-xiSpanEff()+1);
++  const lo=xpNextGW(), hi=Math.max(lo,lastGW()-xiSpanEff()+1);
+   return clamp(xiStart==null?lo:xiStart, lo, hi);
+ }
+ function xiGWs(){
+@@ -6113,7 +6128,7 @@ function xpBodyCells(p){
+    it reads a fixed next-three-fixture average internally. */
+ function horizonBar(){
+   if(xiObjective!=='xp')return '';
+-  const gws=xiGWs(), lo=state.nextGW||1, span=xiSpanEff(), maxSpan=xiMaxSpan();
++  const gws=xiGWs(), lo=xpNextGW(), span=xiSpanEff(), maxSpan=xiMaxSpan();
+   const canBack=xiStartGW()>lo;
+   const canFwd=xiStartGW()+span-1<lastGW();
+   const label=span===1?(t('hGW')+gws[0])
+@@ -7089,7 +7104,7 @@ function renderHistory(d, understat){
+   // per-player upcoming fixtures strip (next 7 GWs), colour-coded by difficulty
+   function upcomingFixtures(teamId){
+     if(!teamId||!fixtures.length)return '';
+-    const start=state.nextGW||1;
++    const start=xpNextGW();
+     const gws=[]; for(let i=0;i<7;i++)gws.push(start+i);
+     const teams=bootstrap.teams||[];
+     const rows=[];
+@@ -7111,7 +7126,7 @@ function renderHistory(d, understat){
+       });
+     }
+     if(!rows.length)return '';
+-    const dotClass=d=>(d<=2?'fdr-easy':d===3?'fdr-mid':'fdr-hard')+(fdrTheme==='light'?' light-theme':'');
++    const dotClass=d=>(d<=2?'fdr-easy':d===3?'fdr-mid':'fdr-hard');
+     // Return just the fix-strip content (section wrapper is handled in renderHistoryInner)
+     return '<div class="fix-strip">'
+       +rows.map(r=>{
+@@ -7823,8 +7838,6 @@ function renderPlan(){
+           if(run.gws.indexOf(g)>-1)extraCls=' good5run';
+         });
+       }
+-      // add light-theme class if selected
+-      if(fdrTheme==='light')extraCls+=' light-theme';
+       return '<td class="cell '+cls+extraCls+' '+(g===HALF_DEADLINE+1?'halfmark':g===HALF_DEADLINE?'prehalf':'')+'">'+txt
+         +(c.n>1?'<span class="dbl">DGW</span>':'')+'</td>';
+     }).join('');
+@@ -7859,8 +7872,7 @@ function renderPlan(){
+     +'<div class="panel-title">'+t('fixtureRuns')+'</div>'
+     +'<div class="panel-meta">'+t('runsMeta')(show[0],show[show.length-1])
+     +' · <label style="cursor:pointer;font-weight:normal"><input type="checkbox" id="highlight5Good" '+(highlightGood5Weeks?'checked':'')+'> '+t('highlight5Good')+'</label>'
+-    +' · <span style="font-weight:normal">'+t('fdrTheme')+': <label style="cursor:pointer;margin:0 4px"><input type="radio" name="fdrTheme" value="dark" '+(fdrTheme==='dark'?'checked':'')+'> '+t('fdrDark')+'</label>'
+-    +'<label style="cursor:pointer"><input type="radio" name="fdrTheme" value="light" '+(fdrTheme==='light'?'checked':'')+'> '+t('fdrLight')+'</label></span></div></div>'
++    +'</div></div>'
+     +'<div class="legend">'
+       +'<span><i class="d1"></i>'+t('legEasy')+'</span><span><i class="d2"></i>'+t('leg2')+'</span>'
+       +'<span><i class="d3"></i>'+t('legEven')+'</span><span><i class="d4"></i>'+t('leg4')+'</span>'
+@@ -7927,13 +7939,6 @@ function renderPlan(){
+       renderPlan();  // re-render to show/hide highlighting
+     });
+   }
+-  // wire up the FDR theme radio buttons
+-  document.querySelectorAll('input[name="fdrTheme"]').forEach(radio=>{
+-    radio.addEventListener('change',function(){
+-      fdrTheme=this.value;
+-      renderPlan();  // re-render to apply new theme
+-    });
+-  });
+ }
+ 
+ /* ══ NOTES ═════════════════════════════════════════════ */
+diff --git a/model/xp-replay.mjs b/model/xp-replay.mjs
+new file mode 100644
+index 0000000..827a139
+--- /dev/null
++++ b/model/xp-replay.mjs
+@@ -0,0 +1,85 @@
++/* xp-replay.mjs — xpreplay-2026-12-14a
++ * Walk-forward replay of 2026-27 with the app's own assembly (XPD.ensure): for
++ * each GW, the engine sees priors + post/gw-1..g-1 only, then is scored on
++ * post/gw-g. --flags applies FPL injury flags where a pre/ capture exists.
++ * Usage: node model/xp-replay.mjs . [--flags]     (writes ./replay*.json)
++ *        OPT='{"minPrior":1}' node model/xp-replay.mjs . --flags   */
++import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
++const REPO = process.argv[2];
++const XPE = vm.runInThisContext(fs.readFileSync(path.join(REPO, 'model/xp-engine.js'), 'utf8') + ';XPE');
++const S = '2026-27', H = path.join(REPO, 'history/fpl');
++const rd = p => JSON.parse(fs.readFileSync(p, 'utf8'));
++const pri = rd(path.join(H, 'priors', S + '.json'));
++const preFiles = fs.readdirSync(path.join(H, S, 'pre')).map(f => +f.match(/\d+/)[0]).sort((a, b) => a - b);
++const boot = rd(path.join(H, S, 'pre', 'gw-' + preFiles.at(-1) + '.json'));
++const POSN = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' };
++const NAMECODE = { Arsenal: 3, 'Aston Villa': 7, Bournemouth: 91, Brentford: 94, Brighton: 36, Chelsea: 8, 'Crystal Palace': 31, Everton: 11, Fulham: 54, Leeds: 2, Liverpool: 14, 'Man City': 43, 'Man Utd': 1, Newcastle: 4, "Nott'm Forest": 17, Spurs: 6, Sunderland: 56, 'Coventry City': 9, 'Hull City': 88, 'Ipswich Town': 40 };
++const teamCode = Object.fromEntries(boot.teams.map(t => [t.id, NAMECODE[t.name]]));
++const posts = {}; for (const f of fs.readdirSync(path.join(H, S, 'post'))) posts[+f.match(/\d+/)[0]] = rd(path.join(H, S, 'post', f));
++const pres = {}; for (const g of preFiles) pres[g] = rd(path.join(H, S, 'pre', 'gw-' + g + '.json'));
++const last = Math.max(...Object.keys(posts).map(Number));
++const R = XPE.rulesFor(S);
++const OPT = JSON.parse(process.env.OPT || '{}');
++const useFlags = process.argv.includes('--flags');
++const out = [];
++for (let g = 1; g <= last; g++) {
++  const bootG = pres[g] || boot;           // prices/flags as at that deadline where captured
++  const byId = bootG.players;
++  const me = {}, fxXG = {}, matches = []; let aThis = 0, xaThis = 0;
++  const blank = () => ({ mins: 0, xg: 0, xa: 0, bn: 0, yc: 0, sv: 0, dc: 0, dcMins: 0, dcSt: 0, dcHit: 0, win: [] });
++  for (let h = 1; h < g; h++) {
++    const j = posts[h]; if (!j) continue;
++    const fxById = Object.fromEntries((j.fixtures || []).map(f => [f.id, f]));
++    for (const id in j.players) {
++      const p = j.players[id], legs = p.fixtures || [], n = legs.length; if (!n) continue;
++      const el = boot.players[id], pos = el ? POSN[el.element_type] : null;
++      const m = me[id] || (me[id] = blank());
++      const mins = +p.minutes || 0, st = +p.starts || 0, xg = +p.expected_goals || 0, xa = +p.expected_assists || 0, dc = +p.defensive_contribution || 0;
++      m.mins += mins; m.xg += xg; m.xa += xa; m.bn += +p.bonus || 0; m.yc += +p.yellow_cards || 0; m.sv += +p.saves || 0;
++      m.dc += dc; m.dcMins += mins; m.dcSt += st;
++      if (pos && dc / n >= (XPE.DCTHR[pos] ?? Infinity)) m.dcHit += n;
++      for (let k = 0; k < n; k++) m.win.push({ minutes: mins / n, starts: st > k ? 1 : 0 });
++      aThis += +p.assists || 0; xaThis += xa;
++      for (const L of legs) { const f = fxById[L.fixture]; if (!f) continue; const team = L.venue === 'H' ? f.team_h : f.team_a; const key = f.id + ':' + team; fxXG[key] = (fxXG[key] || 0) + xg / n; }
++    }
++    for (const f of (j.fixtures || [])) { const a = fxXG[f.id + ':' + f.team_h], b = fxXG[f.id + ':' + f.team_a]; if (f.finished && a != null && b != null) matches.push({ home: teamCode[f.team_h], away: teamCode[f.team_a], hxg: a, axg: b }); }
++  }
++  const team = { ...pri.team, att: { ...pri.team.att }, def: { ...pri.team.def } };
++  for (const t of Object.values(teamCode)) if (!(t in team.att)) { team.att[t] = pri.team.promoted.att; team.def[t] = pri.team.promoted.def; }
++  const T = XPE.teamRatings(matches, team, {});
++  const assistRatio = (aThis + 60 * pri.assistRatio) / (xaThis + 60);
++  const post = posts[g];
++  const fxG = post.fixtures;
++  for (const id in post.players) {
++    const el = byId[id] || boot.players[id]; if (!el) continue;
++    const pos = POSN[el.element_type], price = el.now_cost / 10, tm = el.team;
++    const fx = fxG.filter(f => f.team_h === tm || f.team_a === tm); if (!fx.length) continue;
++    const inp = XPE.playerInputs(pos, price, me[id] || blank(), pri.pl[el.code] || null, pri, R, OPT, null);
++    let mins = inp.mins, a = 1;
++    if (useFlags && pres[g]) { a = XPE.availability(el.status, el.chance_of_playing_next_round, 0); mins = XPE.scaleMinutes(mins, a); }
++    let xp = 0; const parts = {};
++    for (const f of fx) {
++      const isH = f.team_h === tm;
++      const o = XPE.fixtureXP({ pos, rates: inp.rates, mins }, XPE.fixtureContext(T, R, teamCode[f.team_h], teamCode[f.team_a], isH, assistRatio));
++      xp += o.total; for (const k in o.parts) parts[k] = (parts[k] || 0) + o.parts[k];
++    }
++    const p = post.players[id];
++    const act = +p.total_points || 0;
++    let ap = null;
++    if (fx.length === 1) {
++      const mn = +p.minutes || 0;
++      ap = { app: mn >= 60 ? 2 : mn > 0 ? 1 : 0, goals: (+p.goals_scored || 0) * R.goal[pos], assists: (+p.assists || 0) * 3,
++        cs: (+p.clean_sheets || 0) * R.cs[pos], gc: R.gcPer2[pos] ? -Math.floor((+p.goals_conceded || 0) / 2) : 0,
++        saves: pos === 'GKP' ? Math.floor((+p.saves || 0) / 3) : 0,
++        defcon: pos !== 'GKP' && (+p.defensive_contribution || 0) >= R.defcon.thr[pos] ? 2 : 0,
++        bonus: +p.bonus || 0, cards: -(+p.yellow_cards || 0) - 3 * (+p.red_cards || 0),
++        other: -2 * (+p.own_goals || 0) - 2 * (+p.penalties_missed || 0) + 5 * (+p.penalties_saved || 0) };
++    }
++    const m4 = (me[id] || blank()).win.slice(-4);
++    const p1 = pri.pl[el.code];
++    const active = g > 4 ? m4.some(w => w.minutes > 0) : ((me[id] && me[id].mins > 0) || (p1 && p1.mins >= 900));
++    out.push({ g, id: +id, pos, price, xp, act, parts, ap, active, nfx: fx.length, xMins: mins.xMins, pStart: mins.pStart, p1x: mins.p1, p60x: mins.p60, win4: m4.reduce((t,w)=>t+w.minutes,0), winN: m4.length, hasPrior: !!p1, st: +p.starts||0, min: +p.minutes || 0, flagged: el.status !== 'a' });
++  }
++}
++fs.writeFileSync(process.env.OUT || (process.argv.includes('--flags') ? './replay-flags.json' : './replay.json'), JSON.stringify(out));
++console.log('rows', out.length, 'GWs 1..' + last);
+diff --git a/nav.js b/nav.js
+index 89df45c..2cf0ab0 100644
+--- a/nav.js
++++ b/nav.js
+@@ -1,4 +1,4 @@
+-/* nav.js — nav-2026-10-25a
++/* nav.js — nav-2026-12-14a
+  *
+  * The site menu, in one place. Every page has a placeholder:
+  *
+@@ -26,7 +26,12 @@
+  * setLang() already does. Relabelling never rebuilds the buttons, so the
+  * listeners index.html attached survive a language switch.
+  *
+- * Styling stays with each page (.tabs / .tab), as it was.
++ * It also carries the shared header look (SITE_CSS below): the stamp line,
++ * the theme and language toggles, the title and, on phones, a one-row
++ * scrolling menu with the current tab centred. The header markup stays in
++ * each page; this sheet is added after the page's own styles, so where both
++ * style the same element at the same strength, this one wins. Page-specific
++ * pieces (tab colours, light-mode outlines) still live in each page.
+  *
+  * It also draws the site's blue-and-white ball: every ⚽ in a page title
+  * (h1, .epc-title) is redrawn with its dark patches turned blue. This used to
+@@ -34,7 +39,49 @@
+  * nav.js, in both themes.
+  */
+ (function(){
+-  const NAV_BUILD = 'nav-2026-10-25a';
++  const NAV_BUILD = 'nav-2026-12-14a';
++
++  /* ── SHARED HEADER STYLE ───────────────────────────────── */
++  const SITE_CSS = `
++.masthead-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
++.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);min-width:0;line-height:1.4}
++.langtoggle,.themtoggle{display:flex;gap:0;flex-shrink:0;border-radius:3px;overflow:hidden}
++.langbtn,.themebtn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
++.langbtn:hover,.themebtn:hover{color:var(--paper)}
++/* Fixed gold, not var(--accent): index.html fades --accent toward white as the
++   season's live data takes over, which left the active EN button white on white
++   in light mode. Selected = solid gold + bold black, as for tabs. */
++.langbtn[aria-pressed="true"],.themebtn[aria-pressed="true"]{background:#d9a441;color:#000;font-weight:700}
++.masthead h1,.epc-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em}
++:where(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid #2f80ff;outline-offset:2px}
++@media (max-width:600px){
++  /* Menu: one row that scrolls sideways instead of five wrapped rows. */
++  nav.tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
++    -webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;
++    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent);
++            mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent)}
++  nav.tabs::-webkit-scrollbar{display:none}
++  nav.tabs .tab{flex:none;font-size:12px;letter-spacing:.04em;padding:10px 14px}
++  /* Stamp line: build stamp only, one line. It stays visible on phones because
++     it is the first check after a deploy. */
++  .masthead-row{gap:10px}
++  .masthead-row > div:last-child{gap:8px !important}   /* beats the pages' inline 12px */
++  .eyebrow{font-size:0;letter-spacing:0;white-space:nowrap}
++  .eyebrow #buildStamp{font-size:9.5px;letter-spacing:0}
++  .langbtn,.themebtn{font-size:12px;padding:9px 11px}
++  /* index.html: evidence blend and the about (i) line go; the status dot
++     moves up beside the title. */
++  .masthead-hero{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
++  .masthead-meta{width:auto;margin:0}
++  .masthead-meta .evidence,.data-status-label,.masthead-bottom{display:none}
++  .data-status-icon{font-size:18px}
++}`;
++  if (!document.getElementById('site-css')) {
++    const st = document.createElement('style');
++    st.id = 'site-css';
++    st.textContent = SITE_CSS;
++    document.head.appendChild(st);
++  }
+ 
+   /* view: a view inside index.html.  href: a separate page.  page: matches data-page. */
+   const NAV = [
+@@ -89,6 +136,23 @@
+   label();
+   new MutationObserver(label).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+ 
++  /* On phones, keep the current tab in view: centre it in the scrolling row.
++     Re-run once fonts load (widths change) and whenever index.html switches
++     view (it moves aria-selected between the buttons). */
++  function centre(){
++    if (window.innerWidth > 600) return;
++    const a = nav.querySelector('[aria-selected="true"]');
++    if (!a) return;
++    const d = a.getBoundingClientRect().left - nav.getBoundingClientRect().left
++            - (nav.clientWidth - a.offsetWidth) / 2;
++    nav.scrollLeft += d;
++  }
++  requestAnimationFrame(centre);
++  window.addEventListener('load', centre);
++  window.addEventListener('resize', centre);
++  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
++  new MutationObserver(centre).observe(nav, { subtree:true, attributes:true, attributeFilter:['aria-selected'] });
++
+   window.SiteNav = { build: NAV_BUILD, relabel: label };
+ })();
+ 
+diff --git a/price-changes.html b/price-changes.html
+index 98a7e59..023b31e 100644
+--- a/price-changes.html
++++ b/price-changes.html
+@@ -40,7 +40,7 @@
+   /* Match index.html: cap the content column and centre it, rather than letting
+      it run the full width of a wide monitor. Same 1180px / 20px gutter as the
+      other two pages so all three line up at identical left edges. */
+-  .epc-header{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 20px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
++  .epc-header{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 16px calc(20px + env(safe-area-inset-left));border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+   .epc-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+   .epc-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em;color:var(--paper)}
+   .epc-sub{font-size:12px;color:var(--dim);margin-top:2px;max-width:640px}
+@@ -156,7 +156,7 @@
+     </div>
+   </div>
+   <nav class="tabs" role="tablist" data-page="prices"></nav>
+-  <script src="nav.js"></script>
++  <script src="nav.js?b=nav-2026-12-14a"></script>
+   <div class="epc-toolbar">
+     <div class="epc-tabs" id="viewTabs">
+       <button class="epc-tab" data-view="ledger" data-i18n="tabLedger">Ledger</button>
+@@ -181,7 +181,7 @@
+ 
+ <script>
+ 'use strict';
+-const APP_BUILD = 'price-changes-2026-10-25a';
++const APP_BUILD = 'price-changes-2026-12-14a';
+ console.log('FPL Rock price changes build:', APP_BUILD);
+ document.getElementById('buildStamp').textContent = APP_BUILD;
+ 
+diff --git a/xp-test.mjs b/xp-test.mjs
+index eab1073..53d28a0 100644
+--- a/xp-test.mjs
++++ b/xp-test.mjs
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env node
+-/* xp-test.mjs — xptest-2026-09-10a
++/* xp-test.mjs — xptest-2026-12-14a
+  *
+  * Behavioural test for the expected-points engine in index.html.
+  *
+@@ -83,6 +83,19 @@ console.log('legs:', M2.xpFixtures(p2,5).map(f=>f.xp));
+ const M3 = fn(fixtures, {nextGW:5}, {currentEvent:6}, clamp);
+ eq('userTeam.currentEvent wins when a squad is loaded', M3.xpNextGW(), 7);
+ eq('GW7 then reads as the next GW and splits', M3.projectedPoints(p,7), 5.0);
++// app-2026-12-14c: the later of the two anchors wins, whichever is stale
++const M4 = fn(fixtures, {nextGW:8}, {currentEvent:6}, clamp);
++eq('a lagging team cannot pull xP back a week', M4.xpNextGW(), 8);
++
++/* ── NEXT GAMEWEEK FROM THE CLOCK ───────────────────────────────────────
++ * A stale bootstrap still flags last week's is_next; deadline_time does not
++ * go stale, so the first deadline still ahead wins. */
++const NG = new Function(grab('nextGWFromEvents') + '\nreturn nextGWFromEvents;')();
++const ago = h => new Date(Date.now() - h * 36e5).toISOString();
++const evs = [{id:14, deadline_time: ago(24*9)}, {id:15, deadline_time: ago(24*2)}, {id:16, deadline_time: ago(-24*4)}];
++eq('stale flag (GW15) loses to the clock (GW16)', NG(evs, 15), 16);
++eq('fresh flag agrees with the clock',            NG(evs, 16), 16);
++eq('past the last deadline the flag stands',      NG(evs.slice(0,2), 15), 15);
+ 
+ /* ── HORIZON ────────────────────────────────────────────────────────────
+  * The window the squad is built for. The rule that matters: a played
+@@ -94,15 +107,15 @@ const grabConst = name => {
+   if (i < 0) throw new Error('missing const ' + name);
+   return src.slice(i, src.indexOf(';', i) + 1);
+ };
+-const H = new Function('state','bootstrap','clamp','xiSpan','xiStart',
+-  grabConst('XI_SPAN_MIN') + '\n'
++const H = new Function('state','bootstrap','clamp','xiSpan','xiStart','userTeam',
++  grabConst('XI_SPAN_MIN') + '\n' + grab('xpNextGW') + '\n'
+   + grab('lastGW') + '\n' + grab('xiMaxSpan') + '\n' + grab('xiSpanEff') + '\n'
+   + grab('xiStartGW') + '\n' + grab('xiGWs')
+   + '\nreturn {lastGW,xiMaxSpan,xiSpanEff,xiStartGW,xiGWs};');
+ 
+ const boot = { events: Array.from({length:38},(_,i)=>({id:i+1})) };
+ const win = (nextGW, span, start) =>
+-  H({nextGW}, boot, clamp, span, start).xiGWs();
++  H({nextGW}, boot, clamp, span, start, {}).xiGWs();
+ 
+ const same = (label, got, want) => {
+   const ok = JSON.stringify(got) === JSON.stringify(want);

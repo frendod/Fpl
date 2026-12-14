@@ -85,7 +85,7 @@ body::before{
 /* ─── MASTHEAD ─────────────────────────────────────────── */
 /* NOTE: safe-area inset must live INSIDE this shorthand. A separate
    .masthead{padding-top:...} rule above gets clobbered by this one. */
-.masthead{padding:calc(38px + env(safe-area-inset-top)) 0 0;border-bottom:1px solid var(--line2)}
+.masthead{padding:calc(24px + env(safe-area-inset-top)) 0 0;border-bottom:1px solid var(--line2)}
 .masthead-bottom{display:flex;gap:20px;align-items:flex-start;margin-top:12px;flex-direction:column}
 .masthead-content{display:flex;gap:12px;align-items:baseline}
 .masthead-toggle{cursor:pointer;user-select:none;font-size:14px;color:var(--dim);transition:color .3s}
@@ -154,6 +154,7 @@ body::before{
 }
 .data-status-icon.ok{color:#4fc771}
 .data-status-icon.warn{color:#e8a040}
+:root.light-theme .data-status-icon.warn{color:#a86400}
 .data-status-icon.error{color:#e5657a}
 .data-status-message{
   display:none;font-size:11px;line-height:1.5;color:var(--paper2);
@@ -1030,7 +1031,7 @@ select.pln-btn{padding:5px 8px}
    only the outer corners keep the radius - rounding every box would leave four
    little notches down the middle of the block. */
 .fixbox+.fixbox{margin-left:-1px}
-.fx-ha{font-size:.62em;font-weight:600;margin-left:.5px;letter-spacing:0;opacity:.85}
+.fx-ha{font-size:.62em;font-weight:600;margin-left:.5px;letter-spacing:0}
 /* With the venue tag a pitch box holds four characters, not three. On a phone
    card 14cqw left no room for it, so the code steps down to 12cqw there; the
    15px ceiling still decides the size on any desktop pitch. */
@@ -1039,17 +1040,16 @@ select.pln-btn{padding:5px 8px}
 .fixrow .fixbox:first-child{border-radius:2px 0 0 2px}
 .fixrow .fixbox:last-child{border-radius:0 2px 2px 0}
 .fixbox.fdr-blank{color:var(--dimmer)}
-.fdr-easy{background:#2ecc71}
-.fdr-easier{background:#27ae60}
-.fdr-mid{background:#e8e8e8}
-.fdr-harder{background:#c0504d}
-.fdr-hard{background:#e55555}
-/* Light theme versions */
-.fdr-easy.light-theme{background:#4ade80}
-.fdr-easier.light-theme{background:#22c55e}
-.fdr-mid.light-theme{background:#ffffff}
-.fdr-harder.light-theme{background:#ef4444}
-.fdr-hard.light-theme{background:#f87171}
+/* One fixture-difficulty scale for the whole site (same five colours as
+   Fixture Targets): dark green, green, light grey, red, dark maroon. Text is
+   white on every step but the grey, so each passes 4.5:1. One palette in
+   both page themes (the old dark/light FDR switch is gone). .fixbox/.bd-fdr are named so the text colour beats their
+   own dark default. */
+.fdr-easy,.fixbox.fdr-easy,.bd-fdr.fdr-easy{background:#0b5d36;color:#fff}
+.fdr-easier,.fixbox.fdr-easier,.bd-fdr.fdr-easier{background:#1f7a4a;color:#fff}
+.fdr-mid,.fixbox.fdr-mid,.bd-fdr.fdr-mid{background:#e2e5ea;color:#111}
+.fdr-harder,.fixbox.fdr-harder,.bd-fdr.fdr-harder{background:#b3393f;color:#fff}
+.fdr-hard,.fixbox.fdr-hard,.bd-fdr.fdr-hard{background:#6e1420;color:#fff}
 .fdr-blank{background:transparent;border:1px dashed var(--line2)}
 .fix-opp{font-size:15px;color:var(--paper);flex:1}
 .fix-opp.fix-blank{color:var(--dimmer)}
@@ -1242,21 +1242,14 @@ select.pln-btn{padding:5px 8px}
 .fxgrid tbody tr:hover{background:none}
 .fxgrid tbody tr:hover td:not(.club){filter:brightness(1.25)}
 .cell{min-width:44px;padding:5px 3px;border-radius:0;font-family:'IBM Plex Mono',monospace;
-  font-size:9.5px;text-align:center;line-height:1.25}
-.d1{background:#2ecc71;color:#bff0dd}
-.d2{background:rgba(46,204,113,.5);color:#a9e2cc}
-.d3{background:#e8e8e8;color:#2d3748}
-.d4{background:rgba(229,85,85,.5);color:#f2b5c0}
-.d5{background:#e55555;color:#ffc9d2}
-/* Light theme versions */
-.d1.light-theme{background:#4ade80;color:#000000}
-.d2.light-theme{background:rgba(78,201,160,.19);color:#000000}
-.d3.light-theme{background:#ffffff;color:#000000}
-/* Page light mode: the grid's own FDR theme switch can still be on dark, so
-   make its text black whichever FDR palette is showing. */
-:root.light-theme .fxgrid td.cell{color:#000}
-.d4.light-theme{background:rgba(229,101,122,.19);color:#000000}
-.d5.light-theme{background:#f87171;color:#000000}
+  font-size:11px;text-align:center;line-height:1.25}
+/* Season Plan grid: the site's one FDR scale (see .fdr-* above). Same colours
+   in both page themes. */
+.d1{background:#0b5d36;color:#fff}
+.d2{background:#1f7a4a;color:#fff}
+.d3{background:#e2e5ea;color:#111}
+.d4{background:#b3393f;color:#fff}
+.d5{background:#6e1420;color:#fff}
 .d0{background:repeating-linear-gradient(45deg,rgba(229,101,122,.10) 0 4px,transparent 4px 8px);
   color:var(--bad);box-shadow:inset 0 0 0 1px rgba(229,101,122,.4)}
 .cell .dbl{display:block;font-size:9px;letter-spacing:.08em;color:var(--live);margin-top:1px}
@@ -1811,7 +1804,7 @@ tbody tr.dead td:first-child{padding-left:26px}
   <!-- TABS -->
   <!-- Menu items come from nav.js — it must load here, before the main script binds .tab clicks. -->
   <nav class="tabs" role="tablist" id="tabs" data-page="index" hidden></nav>
-  <script src="nav.js"></script>
+  <script src="nav.js?b=nav-2026-12-14a"></script>
   <!-- Club shirt icons (shirtSVG). Optional: if it fails to load, shirts are simply left out. -->
   <script src="shirts.js?b=shirts-2026-10-25c"></script>
   <!-- Transfer planner rules (FPLPlanner). Optional: if it fails to load, future gameweeks fall back to the current squad. -->
@@ -1997,7 +1990,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-10-31b';
+const APP_BUILD = 'app-2026-12-14c';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -2119,7 +2112,7 @@ const I18N={
     thPlayer:'Player', thPos:'Pos', thPrice:'Price', thScore:'Score', thMins:'Mins', thFPL:'FPL',
     thDefcon:'DefCon', thOwned:'Owned', thMom:'Momentum', thForm:'Form', thFDR:'FDR',
     thXP:'xP', thXP3:'xP3',
-    xpTip:'Projected points for the coming gameweek. FPL\u2019s own expected points, zero on a blank.',
+    xpTip:'Projected points for the coming gameweek from the site\u2019s xP model: FPL scoring rules applied to expected minutes, xG, xA, clean sheets, defensive contributions and bonus. Zero on a blank.',
     xp3Tip:n=>'Expected points across the next '+n+' gameweeks, fixture by fixture. Doubles count twice, blanks as nothing.',
     sumXP:'xP next', sumXP3:'next 3',
     xpmPending:(st,err)=>'xP model '+(st==='loading'?'still loading':'not available'+(err?' ('+err+')':''))+' \u2014 showing the FPL-based projection meanwhile.',
@@ -2179,7 +2172,6 @@ const I18N={
     highlight5Good:'Highlight 5+ week good runs',
     legEasy:'easy', legEven:'even', legHard:'hard', legBlank:'blank', legDouble:'double', legHome:'home', legAway:'away', legDeadline:'chip deadline',
     leg2:'easier', leg4:'harder',
-    fdrDark:'Dark', fdrLight:'Light', fdrTheme:'FDR theme',
     club:'Club',
     chipWindows:'Chip windows', chipMeta:d=>'Two sets of four · first expires at the GW'+d+' deadline',
     firstSet:'First set', secondSet:'Second set',
@@ -2287,9 +2279,10 @@ const I18N={
     mtRollNote:prevGw=>'Showing your Gameweek '+prevGw+' squad and captain, no chip played, scored against this gameweek. The total above is what THIS would have scored.',
     mtRollActual:'What you actually scored',
     mtAutosub:'autosub', mtSubIn:'\u2713 sub',
-    mtXpNext:"xP = expected points, FPL's own estimate for this gameweek.",
-    mtXpLater:gw=>'xP = expected points. Beyond next gameweek FPL publishes no figure, so this is a '
-      +'guesstimate: its GW '+gw+' estimate nudged \u00b115% by fixture difficulty. Treat as indicative.',
+    mtXpNext:'xP = expected points from the site\u2019s model for this gameweek: FPL scoring rules applied to expected minutes, xG, xA, clean sheets and bonus.',
+    mtXpLater:gw=>'xP = expected points from the site\u2019s model, projected the same way as GW '+gw
+      +'. The further ahead, the less certain: team news and form can still change it.',
+    mtXpFallback:'xP = expected points. The site\u2019s model has not loaded, so for now this is FPL\u2019s own estimate adjusted for fixture difficulty.',
     mtSquadNote:' Squad shown is your current one.',
     sqStarting:'Starting XI', sqBench:'Bench', sqSquad:'Full squad (15)',
     sqBudget:'Budget', sqRemaining:'Left', sqClubs:'Clubs', sqXIScore:'XI score', sqXIxP:'XI xP per GW',
@@ -2432,7 +2425,7 @@ const I18N={
     thPlayer:'Jugador', thPos:'Pos', thPrice:'Precio', thScore:'Puntos', thMins:'Min', thFPL:'FPL',
     thDefcon:'DefCon', thOwned:'Propiedad', thMom:'Impulso', thForm:'Forma', thFDR:'FDR',
     thXP:'xP', thXP3:'xP3',
-    xpTip:'Puntos proyectados para la pr\u00f3xima jornada. Los puntos esperados de FPL; cero si no hay partido.',
+    xpTip:'Puntos proyectados para la pr\u00f3xima jornada seg\u00fan el modelo xP del sitio: las reglas de puntuaci\u00f3n de FPL aplicadas a minutos esperados, xG, xA, porter\u00edas a cero, contribuciones defensivas y bonus. Cero si no hay partido.',
     xp3Tip:n=>'Puntos esperados en las pr\u00f3ximas '+n+' jornadas, partido a partido. Los dobles cuentan dos veces y las jornadas en blanco no cuentan.',
     sumXP:'xP pr\u00f3x.', sumXP3:'pr\u00f3x. 3',
     xpmPending:(st,err)=>'Modelo xP '+(st==='loading'?'cargando':'no disponible'+(err?' ('+err+')':''))+' \u2014 mientras, se muestra la proyecci\u00f3n basada en FPL.',
@@ -2491,7 +2484,6 @@ const I18N={
     highlight5Good:'Destacar rachas de 5+ semanas fáciles',
     legEasy:'fácil', legEven:'igualado', legHard:'difícil', legBlank:'sin partido', legDouble:'doble', legHome:'casa', legAway:'fuera', legDeadline:'límite de comodín',
     leg2:'más fácil', leg4:'más difícil',
-    fdrDark:'Oscuro', fdrLight:'Claro', fdrTheme:'Tema FDR',
     club:'Club',
     chipWindows:'Ventanas de comodines', chipMeta:d=>'Dos juegos de cuatro · el primero caduca en el límite de la J'+d,
     firstSet:'Primer juego', secondSet:'Segundo juego',
@@ -2597,10 +2589,10 @@ const I18N={
     mtRollNote:prevGw=>'Mostrando tu plantilla y capit\u00e1n de la Jornada '+prevGw+', sin comod\u00edn, puntuados en esta jornada. El total de arriba es lo que ESTO habr\u00eda anotado.',
     mtRollActual:'Lo que anotaste realmente',
     mtAutosub:'suplencia', mtSubIn:'\u2713 entra',
-    mtXpNext:'xP = puntos esperados, la estimaci\u00f3n de la propia FPL para esta jornada.',
-    mtXpLater:gw=>'xP = puntos esperados. M\u00e1s all\u00e1 de la pr\u00f3xima jornada la FPL no publica cifras, '
-      +'as\u00ed que esto es una estimaci\u00f3n aproximada: su c\u00e1lculo de la J'+gw
-      +' ajustado \u00b115% seg\u00fan la dificultad del calendario. T\u00f3malo como orientativo.',
+    mtXpNext:'xP = puntos esperados seg\u00fan el modelo del sitio para esta jornada: las reglas de puntuaci\u00f3n de FPL aplicadas a minutos esperados, xG, xA, porter\u00edas a cero y bonus.',
+    mtXpLater:gw=>'xP = puntos esperados seg\u00fan el modelo del sitio, proyectados igual que la J'+gw
+      +'. Cuanto m\u00e1s lejos, menos seguro: las noticias del equipo y la forma a\u00fan pueden cambiarlo.',
+    mtXpFallback:'xP = puntos esperados. El modelo del sitio no se ha cargado, as\u00ed que por ahora es la estimaci\u00f3n de la propia FPL ajustada por la dificultad del calendario.',
     mtSquadNote:' La plantilla mostrada es la actual.',
     sqStarting:'Once inicial', sqBench:'Suplentes', sqSquad:'Plantilla (15)',
     sqBudget:'Presupuesto', sqRemaining:'Resto', sqClubs:'Clubes', sqXIScore:'Puntos XI', sqXIxP:'xP del XI por jornada',
@@ -2734,7 +2726,6 @@ let fields={defcon:null,defconParts:[],starts:false};
 let diag={};
 let scoreCtx=null;             // weights and denominators from the last build(), for the modal
 let highlightGood5Weeks=false;  // toggle for highlighting 5+ week good fixture runs
-let fdrTheme='dark';  // 'dark' or 'light' theme for fixture difficulty colors
 
 /* Escape a value before it goes into an innerHTML string. Team names come from
    FPL and are manager-supplied, so they cannot be trusted as markup. */
@@ -2969,17 +2960,29 @@ function lookupU(map,p){
 }
 
 /* ══ SEASON STATE ══════════════════════════════════════ */
+/* The next gameweek, read off the clock as well as FPL's flags. is_next is
+   only as fresh as the bootstrap that carries it, and that can come from the
+   CDN, data.json or last visit's cache. deadline_time never changes, so the
+   first deadline still ahead is right whatever the copy's age. The later of
+   the two wins; past the final deadline the flags are all there is.
+   fixture-targets.html carries the same rule (nextGWFromEvents) — change both. */
+function nextGWFromEvents(evs,flagged){
+  const now=Date.now();
+  const ahead=(evs||[]).find(e=>e.deadline_time&&Date.parse(e.deadline_time)>now);
+  return Math.max(flagged||1,ahead?ahead.id:0);
+}
 function readState(bs){
   const evs=bs.events||[];
   const played=evs.filter(e=>e.finished).length;
   const totalMins=bs.elements.reduce((s,p)=>s+(p.minutes||0),0);
   const nextEv=evs.find(e=>e.is_next)||evs.find(e=>e.is_current)||evs.find(e=>!e.finished);
   const gwPlayed=totalMins===0?0:played;
+  const nextGW=nextGWFromEvents(evs,nextEv?nextEv.id:(played+1));
   const liveWeight=clamp(gwPlayed/RAMP_GWS,0,1);
   let mode='live';
   if(gwPlayed===0)mode='cold';
   else if(liveWeight<1)mode='blend';
-  return{mode,gwPlayed,liveWeight,nextGW:nextEv?nextEv.id:(played+1)};
+  return{mode,gwPlayed,liveWeight,nextGW};
 }
 
 function probe(elements,names){
@@ -3499,6 +3502,7 @@ function build(){
   filtered=players.slice();
 
   xiBuildSeq++;                 // horizon cache is keyed on this
+  xpAnchorBuilt=xpNextGW();
   diag.matched=raw.filter(p=>p.matchedU).length;
   diag.matchedPrior=raw.filter(p=>p.matchedPrior).length;
   diag.pool=raw.length;
@@ -3775,6 +3779,9 @@ async function loadUserTeam(fplId, bust){
     // Name, id, chip and rank now render under the total inside renderUserTeam,
     // so the panel header no longer repeats them.
     $('teamMeta').textContent='';
+    // The team can move the xP anchor (a stale bootstrap); if it did, every
+    // precomputed xP is a week out, so rebuild rather than show two weeks.
+    if(players.length&&xpAnchorBuilt!==null&&xpNextGW()!==xpAnchorBuilt){ build(); renderAll(); }
     renderUserTeam();
     
     // Hand the leagues off to the My Leagues tab. They arrive on the entry
@@ -3860,7 +3867,7 @@ function getFDRClass(difficulty){
   else if(difficulty===5)baseClass='fdr-hard';
   else baseClass='fdr-mid'; // default to mid
   
-  return baseClass+(fdrTheme==='light'?' light-theme':'');
+  return baseClass;
 }
 
 // Switch the MY TEAM view to another gameweek.
@@ -3958,10 +3965,17 @@ const XP_FDR_MULT={
 /* The gameweek being projected FROM. My Team pins this to the squad it has
    loaded; everywhere else the season state is the authority. */
 function xpNextGW(){
+  /* One anchor for every xP on the site: the later of the season's next
+     gameweek and the loaded team's. They agree unless one source is stale,
+     and the later one is never the stale one. */
+  const season=state.nextGW||1;
   if(typeof userTeam!=='undefined'&&userTeam&&userTeam.currentEvent)
-    return userTeam.currentEvent+1;
-  return state.nextGW||1;
+    return Math.max(season,userTeam.currentEvent+1);
+  return season;
 }
+/* The anchor the last build() projected from. A team load that moves it
+   triggers a rebuild, so the table, Picks and Best XI follow My Team. */
+let xpAnchorBuilt=null;
 
 /* Reserved seam for the odds correction. Returns a multiplier on one
    fixture's expected points. Inert until a capture exists. */
@@ -5082,7 +5096,8 @@ function renderUserTeam(){
   if(fut){
     const oneAhead=userTeam.gw<=(userTeam.currentEvent||0)+1;
     html+='<div class="xp-note">'
-      +(oneAhead?t('mtXpNext'):t('mtXpLater')((userTeam.currentEvent||0)+1))
+      +(typeof XPD!=='undefined'&&XPD.status!=='ready'?t('mtXpFallback')
+        :oneAhead?t('mtXpNext'):t('mtXpLater')((userTeam.currentEvent||0)+1))
       +(plnWeek?t('plnSquadNote'):t('mtSquadNote'))
       +'</div>';
   }
@@ -5815,14 +5830,14 @@ function lastGW(){
    fixtures that will never be played. The stored preference is left alone so
    it comes back intact next season; only the effective span is clamped. */
 function xiMaxSpan(){
-  return clamp(lastGW()-(state.nextGW||1)+1, XI_SPAN_MIN, XI_SPAN_MAX);
+  return clamp(lastGW()-xpNextGW()+1, XI_SPAN_MIN, XI_SPAN_MAX);
 }
 function xiSpanEff(){ return clamp(xiSpan, XI_SPAN_MIN, xiMaxSpan()); }
 
 /* The window has to fit inside the season, so the start is pulled back if a
    long span would push it off the end rather than silently scoring blanks. */
 function xiStartGW(){
-  const lo=state.nextGW||1, hi=Math.max(lo,lastGW()-xiSpanEff()+1);
+  const lo=xpNextGW(), hi=Math.max(lo,lastGW()-xiSpanEff()+1);
   return clamp(xiStart==null?lo:xiStart, lo, hi);
 }
 function xiGWs(){
@@ -6113,7 +6128,7 @@ function xpBodyCells(p){
    it reads a fixed next-three-fixture average internally. */
 function horizonBar(){
   if(xiObjective!=='xp')return '';
-  const gws=xiGWs(), lo=state.nextGW||1, span=xiSpanEff(), maxSpan=xiMaxSpan();
+  const gws=xiGWs(), lo=xpNextGW(), span=xiSpanEff(), maxSpan=xiMaxSpan();
   const canBack=xiStartGW()>lo;
   const canFwd=xiStartGW()+span-1<lastGW();
   const label=span===1?(t('hGW')+gws[0])
@@ -7089,7 +7104,7 @@ function renderHistory(d, understat){
   // per-player upcoming fixtures strip (next 7 GWs), colour-coded by difficulty
   function upcomingFixtures(teamId){
     if(!teamId||!fixtures.length)return '';
-    const start=state.nextGW||1;
+    const start=xpNextGW();
     const gws=[]; for(let i=0;i<7;i++)gws.push(start+i);
     const teams=bootstrap.teams||[];
     const rows=[];
@@ -7111,7 +7126,7 @@ function renderHistory(d, understat){
       });
     }
     if(!rows.length)return '';
-    const dotClass=d=>(d<=2?'fdr-easy':d===3?'fdr-mid':'fdr-hard')+(fdrTheme==='light'?' light-theme':'');
+    const dotClass=d=>(d<=2?'fdr-easy':d===3?'fdr-mid':'fdr-hard');
     // Return just the fix-strip content (section wrapper is handled in renderHistoryInner)
     return '<div class="fix-strip">'
       +rows.map(r=>{
@@ -7823,8 +7838,6 @@ function renderPlan(){
           if(run.gws.indexOf(g)>-1)extraCls=' good5run';
         });
       }
-      // add light-theme class if selected
-      if(fdrTheme==='light')extraCls+=' light-theme';
       return '<td class="cell '+cls+extraCls+' '+(g===HALF_DEADLINE+1?'halfmark':g===HALF_DEADLINE?'prehalf':'')+'">'+txt
         +(c.n>1?'<span class="dbl">DGW</span>':'')+'</td>';
     }).join('');
@@ -7859,8 +7872,7 @@ function renderPlan(){
     +'<div class="panel-title">'+t('fixtureRuns')+'</div>'
     +'<div class="panel-meta">'+t('runsMeta')(show[0],show[show.length-1])
     +' · <label style="cursor:pointer;font-weight:normal"><input type="checkbox" id="highlight5Good" '+(highlightGood5Weeks?'checked':'')+'> '+t('highlight5Good')+'</label>'
-    +' · <span style="font-weight:normal">'+t('fdrTheme')+': <label style="cursor:pointer;margin:0 4px"><input type="radio" name="fdrTheme" value="dark" '+(fdrTheme==='dark'?'checked':'')+'> '+t('fdrDark')+'</label>'
-    +'<label style="cursor:pointer"><input type="radio" name="fdrTheme" value="light" '+(fdrTheme==='light'?'checked':'')+'> '+t('fdrLight')+'</label></span></div></div>'
+    +'</div></div>'
     +'<div class="legend">'
       +'<span><i class="d1"></i>'+t('legEasy')+'</span><span><i class="d2"></i>'+t('leg2')+'</span>'
       +'<span><i class="d3"></i>'+t('legEven')+'</span><span><i class="d4"></i>'+t('leg4')+'</span>'
@@ -7927,13 +7939,6 @@ function renderPlan(){
       renderPlan();  // re-render to show/hide highlighting
     });
   }
-  // wire up the FDR theme radio buttons
-  document.querySelectorAll('input[name="fdrTheme"]').forEach(radio=>{
-    radio.addEventListener('change',function(){
-      fdrTheme=this.value;
-      renderPlan();  // re-render to apply new theme
-    });
-  });
 }
 
 /* ══ NOTES ═════════════════════════════════════════════ */

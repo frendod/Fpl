@@ -40,7 +40,7 @@
   /* Match index.html: cap the content column and centre it, rather than letting
      it run the full width of a wide monitor. Same 1180px / 20px gutter as the
      other two pages so all three line up at identical left edges. */
-  .epc-header{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 20px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+  .epc-header{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 16px calc(20px + env(safe-area-inset-left));border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
   .epc-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .epc-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em;color:var(--paper)}
   .epc-sub{font-size:12px;color:var(--dim);margin-top:2px;max-width:640px}
@@ -156,7 +156,7 @@
     </div>
   </div>
   <nav class="tabs" role="tablist" data-page="prices"></nav>
-  <script src="nav.js"></script>
+  <script src="nav.js?b=nav-2026-12-14a"></script>
   <div class="epc-toolbar">
     <div class="epc-tabs" id="viewTabs">
       <button class="epc-tab" data-view="ledger" data-i18n="tabLedger">Ledger</button>
@@ -181,7 +181,7 @@
 
 <script>
 'use strict';
-const APP_BUILD = 'price-changes-2026-10-25a';
+const APP_BUILD = 'price-changes-2026-12-14a';
 console.log('FPL Rock price changes build:', APP_BUILD);
 document.getElementById('buildStamp').textContent = APP_BUILD;
 
