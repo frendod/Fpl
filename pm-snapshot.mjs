@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* pm-snapshot.mjs — pm-2026-12-15a
+/* pm-snapshot.mjs — pm-2026-12-15b
  *
  * Captures Polymarket and Kalshi Premier League match prices into
  * history/odds/<season>/pm/, at exactly the same capture points as the
@@ -50,6 +50,15 @@
  * cannot flip a price onto the wrong side. Unmatched fixtures and unmatched
  * club names are reported loudly and recorded in the file.
  *
+ * POLYMARKET SIDE EVENTS (pm-2026-12-15b)
+ *
+ * Bigger matches also get separate events titled "A FC vs. B FC - Exact
+ * Score", "- Halftime Result", "- First Team to Score", "- Total Corners",
+ * "- More Markets". 15a read "B FC - Exact Score" as a club name and dropped
+ * them. They are now attached to their match under polymarket.extras, keyed
+ * by suffix, with each market trimmed to identity, price and volume fields so
+ * the files stay small. The summary still comes from the main event only.
+ *
  * Commands:
  *   node pm-snapshot.mjs probe              fetch both, show the join for the next GW, write _probe/
  *   node pm-snapshot.mjs mirror             pair every file odds-snapshot wrote this run
@@ -66,7 +75,7 @@
  * No API key. Both endpoints are public reads.
  */
 
-const STAMP = 'pm-2026-12-15a';
+const STAMP = 'pm-2026-12-15b';
 
 const FPL_API = 'https://fantasy.premierleague.com/api';
 const POLY_API = 'https://gamma-api.polymarket.com';
@@ -262,9 +271,36 @@ function polyEventKickoff(ev) {
   return ev.endDate || null;
 }
 
-function polyEventClubs(ev) {
-  const [a, b] = (ev.title || '').split(/ vs\.? /i).map(s => s.trim());
-  return [a, b];
+/* "A FC vs. B FC - Exact Score" -> { clubs: [A FC, B FC], suffix: 'Exact Score' }.
+ * Only a " - " after the second club counts, so a club name with a hyphen
+ * in it is safe. */
+function polyTitle(ev) {
+  const [a, rest = ''] = (ev.title || '').split(/ vs\.? /i).map(s => s.trim());
+  const m = / - (.+)$/.exec(rest);
+  return { clubs: [a, m ? rest.slice(0, m.index).trim() : rest], suffix: m ? m[1].trim() : null };
+}
+const polyEventClubs = ev => polyTitle(ev).clubs;
+const isPolyMain = ev => !polyTitle(ev).suffix;
+
+/* Side-event markets: enough to price and identify them, nothing else. */
+const POLY_EXTRA_FIELDS = ['id', 'slug', 'conditionId', 'question', 'groupItemTitle',
+  'sportsMarketType', 'line', 'outcomes', 'outcomePrices', 'bestBid', 'bestAsk',
+  'lastTradePrice', 'spread', 'volume', 'liquidity', 'gameStartTime', 'closed', 'active'];
+function polyExtras(events, main, kickoffOf) {
+  const k = new Date(kickoffOf(main)).getTime();
+  const out = {};
+  for (const ev of events) {
+    const { suffix } = polyTitle(ev);
+    if (!suffix) continue;
+    const t = kickoffOf(ev);
+    if (t && Math.abs(new Date(t).getTime() - k) > MAX_KICKOFF_GAP_HOURS * 3600e3) continue;
+    out[suffix] = {
+      slug: ev.slug, title: ev.title,
+      markets: (ev.markets || []).map(m => Object.fromEntries(
+        POLY_EXTRA_FIELDS.filter(f => f in m).map(f => [f, m[f]]))),
+    };
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /* Outcome prices: bestBid/bestAsk are the YES book; outcomePrices[0] is the
@@ -410,6 +446,7 @@ const SOURCES = {
   polymarket: {
     fetch: fetchPolymarket, clubsOf: polyEventClubs, kickoffOf: polyEventKickoff,
     summary: polySummary, idOf: ev => ev.slug || ev.id,
+    isMain: isPolyMain, extras: polyExtras,
   },
   kalshi: {
     fetch: fetchKalshi, clubsOf: kalshiEventClubs, kickoffOf: kalshiEventKickoff,
@@ -448,7 +485,8 @@ async function joinFixtures(boot, fixtures) {
     let any = false;
     for (const [name, { idx }] of Object.entries(fetched)) {
       const src = SOURCES[name];
-      const m = nearest(idx.get(key), f.kickoff_time, src.kickoffOf);
+      const all = idx.get(key) || [];
+      const m = nearest(src.isMain ? all.filter(src.isMain) : all, f.kickoff_time, src.kickoffOf);
       if (!m) { row[name] = { matched: false, reason: 'no event' }; continue; }
       if (m.hoursApart != null && m.hoursApart > MAX_KICKOFF_GAP_HOURS) {
         row[name] = { matched: false, reason: `kickoff ${m.hoursApart}h apart from ${src.idOf(m.event)}` };
@@ -462,6 +500,10 @@ async function joinFixtures(boot, fixtures) {
         summary: src.summary(m.event, resolve, f.team_h, f.team_a),
         raw: strip(m.event),
       };
+      if (src.extras) {
+        const ex = src.extras(all, m.event, src.kickoffOf);
+        if (ex) row[name].extras = ex;
+      }
     }
     (any ? result.matches : result.unmatched).push(row);
   }
