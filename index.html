@@ -1765,6 +1765,12 @@ tbody tr.dead td:first-child{padding-left:26px}
 .mt2-menu-gw input{width:64px;font-size:16px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--paper)}
 .mt2-menu-note{font-size:11px;color:var(--paper);padding:8px 10px 4px;border-top:1px solid var(--line);margin-top:4px}
 .mt2-status{font-size:12px;color:var(--paper);padding:0 16px}
+/* My Team: the ‹ GW › bar is the top line of the score card, centred, no rule between */
+#teamDisplay .mt2-gwbar{border-bottom:0;padding:12px 12px 0}
+#teamDisplay .mt2-gwbar .mt2-gw{font-size:20px}
+#teamDisplay .mt2-gwbar~#gwStatus+#teamBody .mt2-hero,#teamBody>.mt2-hero:first-child{padding-top:8px}
+/* spacer the width of the ⋯ button, so GW sits in the true centre */
+#teamDisplay .mt2-gwbar::before{content:'';width:40px;flex:0 0 auto;order:-1}
 .mt2-status:empty{display:none}
 .mt2-hero{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center}
 .mt2-name{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--paper);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1933,11 +1939,6 @@ tbody tr.dead td:first-child{padding-left:26px}
         </div>
       </div>
       <div id="teamDisplay" hidden>
-        <!-- Points / Plan: Points is a played or live week, Plan is any future week -->
-        <div class="mt2-modes" role="tablist">
-          <button type="button" data-mtmode="points" aria-pressed="true" data-i18n="mtModePoints">Points</button>
-          <button type="button" data-mtmode="plan" aria-pressed="false" data-i18n="mtModePlan">Plan</button>
-        </div>
         <div class="mt2-gwbar team-controls">
           <button type="button" class="mt2-step" id="gwPrev" aria-label="Previous gameweek">‹</button>
           <div class="mt2-gw"><span id="mtGwLabel">GW</span><small id="mtGwSub"></small></div>
@@ -2108,7 +2109,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15e';
+const APP_BUILD = 'app-2026-12-15f';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5805,7 +5806,7 @@ function mtShareData(o){
     foot=capPl?t('shCaptain')+' '+capPl.name+' '+(o.SHV[capId]!=null?o.SHV[capId]:''):'';
     const H=o.H, prev=(userTeam.rankByGw||{})[o.gw-1];
     hdr={right:[chip].concat(H?[t('mtTrN')(H.event_transfers||0),(H.event_transfers_cost?'−'+H.event_transfers_cost:'0')+' '+t('mtHitWord')]:[]).join(' · '),
-      boxSub:G(o.gw),
+      boxSub:'', gwTitle:G(o.gw), gwSub:(($('mtGwSub')||{}).textContent||''),
       stats:[{k:t('mtOR'),v:rk?Number(rk).toLocaleString():'–',arr:rk&&prev&&rk!==prev?(rk<prev?'up':'dn'):''},
         {k:t('mtGwRank'),v:H&&H.rank?mtShortRank(H.rank):'–'},
         {k:t('mtSeasonTotal'),v:H&&H.total_points!=null?String(H.total_points):'–'},
@@ -5816,12 +5817,12 @@ function mtShareData(o){
     sub2=o.parts?t('mtPlanK')(o.parts.we-o.parts.ws+1)+' '+o.parts.winNet.toFixed(1)+' xP':'';
     foot=o.plnWeek?o.plnWeek.trs.map(tr=>{const a=plnP(tr.out),b=plnP(tr.in);return a&&b?a.name+' → '+b.name:''}).filter(Boolean).join(', '):'';
     const r=o.plnWeek, free=r&&(r.chip==='wildcard'||r.chip==='freehit');
-    hdr={right:(plnReady()?plnSlotName(userTeam.planSlots.active)+' · ':'')+chip,boxSub:G(o.gw)+(r?' · '+t('mtNetHits'):''),
+    hdr={right:(plnReady()?plnSlotName(userTeam.planSlots.active)+' · ':'')+chip,boxSub:r?t('mtNetHits'):'', gwTitle:G(o.gw), gwSub:(($('mtGwSub')||{}).textContent||''),
       stats:(r&&o.parts)?[{k:t('mtTrUsed'),v:free?'∞':r.used+' / '+r.avail},{k:t('mtBankK'),v:plnMoney(r.bank).replace(/<[^>]*>/g,'')},
         {k:t('mtHitsK'),v:r.hits?'−'+r.hits:'0'},{k:t('mtPlanK')(o.parts.we-o.parts.ws+1),v:o.parts.winNet.toFixed(1)}]:[]};
   }
   const unit=o.fut?'xP':'PTS';
-  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,bench,right:hdr.right,boxSub:hdr.boxSub,stats:hdr.stats,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
+  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,bench,right:hdr.right,boxSub:hdr.boxSub,gwTitle:hdr.gwTitle,gwSub:hdr.gwSub,stats:hdr.stats,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
     // A played or live week is re-read when Share is tapped: scores land
     // after the first draw, and keep moving during a live gameweek.
     live:!o.fut&&!o.rolled, gw:o.gw, capId, capName:capPl?capPl.name:''};
@@ -5838,9 +5839,17 @@ function shFit(ctx,txt,max,size,weight){
 function shRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function shDraw(d,shirts){
-  const W=1080,H=1670,c=document.createElement('canvas');c.width=W;c.height=H;
+  const W=1080,GH=d.gwTitle?130:0,H=1670+GH,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.fillStyle='#0f1a10';x.fillRect(0,0,W,H);
+  // gameweek title, centred, as in the page header
+  if(GH){
+    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
+    x.font='bold 64px Arial, Helvetica, sans-serif';x.fillText(d.gwTitle,W/2,80);
+    if(d.gwSub){x.font='26px Arial, Helvetica, sans-serif';x.fillText(String(d.gwSub).toUpperCase(),W/2,116)}
+    x.textAlign='left';
+    x.translate(0,GH);
+  }
   x.textBaseline='alphabetic';
   // name row: team name left, chip / transfers (or plan / formation) right
   x.fillStyle='#fff';x.textAlign='left';
@@ -6890,7 +6899,7 @@ function renderXI(){
     foot:lockedPlayers.length?t('sqLocked')+': '+lockedPlayers.map(p=>p.name).join(', '):'',
     rows:shRows(xi,shownVal,cap.id,null,xpNextGW()),
     bench:shBench(bench,id=>{const p=bench.find(x=>x.id===id);return p?objDisplay(p).toFixed(1):''},null,xpNextGW()),
-    right:formation+' · £'+cost.toFixed(1)+'m', boxSub:winLabel+(xpMode?' · '+t('xiPerGw'):''),
+    right:formation+' · £'+cost.toFixed(1)+'m', boxSub:xpMode?t('xiPerGw'):'', gwTitle:winLabel, gwSub:t('shBest'),
     stats:[{k:t('captain'),v:cap.name},{k:t('xiBudgetK'),v:'£'+(XI_BUDGET-cost).toFixed(1)+'m'},
       {k:t('xiWindowK'),v:xpMode?span+' '+t('hGW'):'–'},{k:t('xiLockedK'),v:String(lockedPlayers.length)}],
     text:'FPL Rock '+t('shBest')+' · '+winLabel+'\n'+xiVal+' '+(xpMode?'xP':t('xiScoreUnit'))+' · '+formation+' · £'+cost.toFixed(1)+'m\n'
