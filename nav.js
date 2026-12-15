@@ -1,4 +1,4 @@
-/* nav.js — nav-2026-12-15b
+/* nav.js — nav-2026-12-15c
  *
  * The site menu, in one place. Every page has a placeholder:
  *
@@ -39,7 +39,7 @@
  * nav.js, in both themes.
  */
 (function(){
-  const NAV_BUILD = 'nav-2026-12-15b';
+  const NAV_BUILD = 'nav-2026-12-15c';
 
   /* ── SHARED HEADER STYLE ───────────────────────────────── */
   const SITE_CSS = `
@@ -75,7 +75,7 @@
   .masthead-meta{width:auto;margin:0}
   .masthead-meta .evidence,.data-status-label,.masthead-bottom{display:none}
   .data-status-icon{font-size:18px}
-  /* Compact header (nav-2026-12-15b): smaller title, less padding, and a
+  /* Compact header (nav-2026-12-15c): smaller title, less padding, and a
      short gap under the menu, so the page content starts higher. */
   .masthead{padding:calc(8px + env(safe-area-inset-top)) 0 8px !important}
   .masthead-row{margin-bottom:2px !important}
@@ -92,16 +92,17 @@
 
   /* view: a view inside index.html.  href: a separate page.  page: matches data-page. */
   const NAV = [
-    { view:'picks',   en:'Picks',           es:'Selecciones' },
+    // index.html opens on the first view in this list (My Team)
     { view:'myteam',  en:'My Team',         es:'Mi equipo' },
     { view:'leagues', en:'My Leagues',      es:'Mis ligas' },
     { view:'xi',      en:'Best XI',         es:'Mejor XI' },
     { view:'table',   en:'All players',     es:'Jugadores' },
-    { view:'plan',    en:'Season plan',     es:'Plan de temporada' },
     { href:'gw-odds.html',         page:'odds',    en:'GW odds',         es:'Cuotas' },
     { href:'fixture-targets.html', page:'targets', en:'Fixture targets', es:'Objetivos por calendario' },
     { href:'price-changes.html',   page:'prices',  en:'Price changes',   es:'Cambios de precio' },
     { view:'diag',    en:'Diagnostics',     es:'Diagnóstico' },
+    { view:'picks',   en:'Picks',           es:'Selecciones' },
+    { view:'plan',    en:'Season plan',     es:'Plan de temporada' },
   ];
 
   const host = document.currentScript && document.currentScript.previousElementSibling;
