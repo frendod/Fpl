@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* pm-snapshot.mjs — pm-2026-12-15b
+/* pm-snapshot.mjs — pm-2026-12-15c
  *
  * Captures Polymarket and Kalshi Premier League match prices into
  * history/odds/<season>/pm/, at exactly the same capture points as the
@@ -59,6 +59,14 @@
  * by suffix, with each market trimmed to identity, price and volume fields so
  * the files stay small. The summary still comes from the main event only.
  *
+ * COMPACT EXTRAS (pm-2026-12-15c)
+ *
+ * 15b kept ~1,100 side-event markets per capture as objects, ~500 bytes each,
+ * mostly IDs: 747KB a file, ~300MB a season. Each extra market is now one row
+ * in the order given by the file's top-level `extrasCols`. The IDs dropped
+ * are recoverable later from each extra event's slug, which is kept. The
+ * main match event and Kalshi are stored as before.
+ *
  * Commands:
  *   node pm-snapshot.mjs probe              fetch both, show the join for the next GW, write _probe/
  *   node pm-snapshot.mjs mirror             pair every file odds-snapshot wrote this run
@@ -75,7 +83,7 @@
  * No API key. Both endpoints are public reads.
  */
 
-const STAMP = 'pm-2026-12-15b';
+const STAMP = 'pm-2026-12-15c';
 
 const FPL_API = 'https://fantasy.premierleague.com/api';
 const POLY_API = 'https://gamma-api.polymarket.com';
@@ -282,10 +290,20 @@ function polyTitle(ev) {
 const polyEventClubs = ev => polyTitle(ev).clubs;
 const isPolyMain = ev => !polyTitle(ev).suffix;
 
-/* Side-event markets: enough to price and identify them, nothing else. */
-const POLY_EXTRA_FIELDS = ['id', 'slug', 'conditionId', 'question', 'groupItemTitle',
-  'sportsMarketType', 'line', 'outcomes', 'outcomePrices', 'bestBid', 'bestAsk',
-  'lastTradePrice', 'spread', 'volume', 'liquidity', 'gameStartTime', 'closed', 'active'];
+/* Side-event markets, one row each, columns in this order. */
+const EXTRAS_COLS = ['label', 'bid', 'ask', 'price', 'line', 'type', 'volume', 'liquidity'];
+function polyExtraRow(m) {
+  const q = polyQuote(m);
+  const r = x => x == null ? null : Math.round(x * 10000) / 10000;
+  return [
+    m.groupItemTitle || m.question || null,
+    q.bid, q.ask, q.price,
+    num(m.line),
+    m.sportsMarketType || null,
+    r(num(m.volumeNum ?? m.volume)),
+    r(num(m.liquidityNum ?? m.liquidity)),
+  ];
+}
 function polyExtras(events, main, kickoffOf) {
   const k = new Date(kickoffOf(main)).getTime();
   const out = {};
@@ -294,11 +312,7 @@ function polyExtras(events, main, kickoffOf) {
     if (!suffix) continue;
     const t = kickoffOf(ev);
     if (t && Math.abs(new Date(t).getTime() - k) > MAX_KICKOFF_GAP_HOURS * 3600e3) continue;
-    out[suffix] = {
-      slug: ev.slug, title: ev.title,
-      markets: (ev.markets || []).map(m => Object.fromEntries(
-        POLY_EXTRA_FIELDS.filter(f => f in m).map(f => [f, m[f]]))),
-    };
+    out[suffix] = { slug: ev.slug, rows: (ev.markets || []).map(polyExtraRow) };
   }
   return Object.keys(out).length ? out : null;
 }
@@ -534,7 +548,7 @@ async function captureTo(path, { season, gw, fixtures, boot, meta }) {
   report(j);
   if (!j.matches.length) { console.log('  nothing matched on either exchange, writing nothing'); return; }
   await writeJSON(path, {
-    schema: 'pm-pre/1',
+    schema: 'pm-pre/2',
     stamp: STAMP,
     season, gw,
     ...meta,
@@ -547,6 +561,7 @@ async function captureTo(path, { season, gw, fixtures, boot, meta }) {
       kalshi: j.matches.filter(r => r.kalshi && r.kalshi.matched).length,
     },
     sources: j.sources,
+    extrasCols: EXTRAS_COLS,
     unresolvedNames: j.unresolvedNames,
     unmatched: j.unmatched,
     matches: j.matches,
