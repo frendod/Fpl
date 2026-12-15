@@ -1,4 +1,4 @@
-# .github/workflows/odds-snapshot.yml — odds-2026-09-18a
+# .github/workflows/odds-snapshot.yml — odds-2026-12-15a
 #
 # Captures pre-deadline betting odds into history/odds/, twice per gameweek.
 #
@@ -20,6 +20,12 @@
 #
 # Runs at 22 past rather than 7 past so it does not collide with the FPL job,
 # and shares its concurrency group so the two can never race to push.
+#
+# Since odds-2026-12-15a a second step, pm-snapshot.mjs mirror, pairs every
+# file the odds step wrote with a Polymarket + Kalshi capture of the same name
+# under history/odds/<season>/pm/. Free public APIs, no key, no credits. It
+# can never block the bookmaker capture: it runs after it and its failure is
+# ignored by the commit step.
 #
 # SETUP: this workflow needs a repository secret named ODDS_API_KEY.
 # Settings -> Secrets and variables -> Actions -> New repository secret.
@@ -66,7 +72,17 @@ jobs:
         # box ticked: --any, which the script files under an adhoc name.
         run: node odds-snapshot.mjs pre ${{ inputs.any && '--any' || '' }}
 
+      # Pairs whatever the step above wrote, so it inherits the whole schedule
+      # (odds-kick dispatches, evening, kickoff slots) without a copy of the
+      # bands. Runs even if the odds step failed part-way, and a failure here
+      # never stops the commit below.
+      - name: Capture Polymarket + Kalshi (mirror)
+        if: success() || failure()
+        continue-on-error: true
+        run: node pm-snapshot.mjs mirror
+
       - name: Commit any new snapshots
+        if: success() || failure()
         run: |
           # git status, not git diff: a new snapshot is an UNTRACKED file, and
           # git diff ignores untracked files entirely. Until odds-2026-09-10a
