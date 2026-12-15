@@ -2108,7 +2108,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15b';
+const APP_BUILD = 'app-2026-12-15d';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5767,10 +5767,13 @@ function whatIfHTML(H){
    saves the PNG elsewhere. Copy text puts a short summary on the clipboard. */
 const SH_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M4.5 5.5L8 2l3.5 3.5M3 9v4.5h10V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let MT_SHARE=null, XI_SHARE=null, SH_CUR=null;
-function shRows(list,val,capId,inIds){
+function shRows(list,val,capId,inIds,gw){
   // list: player records with pos; val(id) -> shown value
   const by={GKP:[],DEF:[],MID:[],FWD:[]};
-  list.forEach(pl=>{if(by[pl.pos])by[pl.pos].push({id:pl.id,name:pl.name,val:val(pl.id),cap:pl.id===capId,inb:!!(inIds&&inIds.has(pl.id))})});
+  list.forEach(pl=>{if(!by[pl.pos])return;
+    const short=(bootstrap&&bootstrap.teams||[]).find(tm=>tm.id===pl.teamId);
+    by[pl.pos].push({id:pl.id,name:pl.name,val:val(pl.id),cap:pl.id===capId,inb:!!(inIds&&inIds.has(pl.id)),
+      club:short?short.short_name:'',pos:pl.pos,kit:gw?kitForGw(pl.teamId,gw):'home'})});
   return [by.GKP,by.DEF,by.MID,by.FWD];
 }
 function mtShareData(o){
@@ -5780,22 +5783,33 @@ function mtShareData(o){
   const capPl=capId?players.find(x=>x.id===capId):null;
   const inIds=new Set();
   if(o.fut&&userTeam.plan&&userTeam.plan.base)xiPl.forEach(p=>{if(!userTeam.plan.base.order.includes(p.id))inIds.add(p.id)});
-  const rows=shRows(xiPl,id=>o.SHV[id]!=null?String(o.SHV[id]):'',capId,inIds);
+  const rows=shRows(xiPl,id=>o.SHV[id]!=null?String(o.SHV[id]):'',capId,inIds,o.gw);
   const chip=activeChipLabel()||t('mtNoChipShort');
-  let sub1,sub2,foot;
+  let sub1,sub2,foot,hdr;
   if(!o.fut){
     const rk=rankForView();
     sub1=G(o.gw)+(rk?' · '+t('mtOR')+' '+Number(rk).toLocaleString():'');
     sub2=(o.H&&o.H.total_points!=null?t('mtSeasonTotal')+' '+o.H.total_points+' · ':'')+chip;
     foot=capPl?t('shCaptain')+' '+capPl.name+' '+(o.SHV[capId]!=null?o.SHV[capId]:''):'';
+    const H=o.H, prev=(userTeam.rankByGw||{})[o.gw-1];
+    hdr={right:[chip].concat(H?[t('mtTrN')(H.event_transfers||0),(H.event_transfers_cost?'−'+H.event_transfers_cost:'0')+' '+t('mtHitWord')]:[]).join(' · '),
+      boxSub:G(o.gw),
+      stats:[{k:t('mtOR'),v:rk?Number(rk).toLocaleString():'–',arr:rk&&prev&&rk!==prev?(rk<prev?'up':'dn'):''},
+        {k:t('mtGwRank'),v:H&&H.rank?mtShortRank(H.rank):'–'},
+        {k:t('mtSeasonTotal'),v:H&&H.total_points!=null?String(H.total_points):'–'},
+        {k:t('mtBenchPts'),v:H&&H.points_on_bench!=null?String(H.points_on_bench):'–'}]};
   }else{
     const n=o.plnWeek?o.plnWeek.trs.length:0;
     sub1=G(o.gw)+' · '+t('mtMovesN')(n)+' · '+chip;
     sub2=o.parts?t('mtPlanK')(o.parts.we-o.parts.ws+1)+' '+o.parts.winNet.toFixed(1)+' xP':'';
     foot=o.plnWeek?o.plnWeek.trs.map(tr=>{const a=plnP(tr.out),b=plnP(tr.in);return a&&b?a.name+' → '+b.name:''}).filter(Boolean).join(', '):'';
+    const r=o.plnWeek, free=r&&(r.chip==='wildcard'||r.chip==='freehit');
+    hdr={right:(plnReady()?plnSlotName(userTeam.planSlots.active)+' · ':'')+chip,boxSub:G(o.gw)+(r?' · '+t('mtNetHits'):''),
+      stats:(r&&o.parts)?[{k:t('mtTrUsed'),v:free?'∞':r.used+' / '+r.avail},{k:t('mtBankK'),v:plnMoney(r.bank).replace(/<[^>]*>/g,'')},
+        {k:t('mtHitsK'),v:r.hits?'−'+r.hits:'0'},{k:t('mtPlanK')(o.parts.we-o.parts.ws+1),v:o.parts.winNet.toFixed(1)}]:[]};
   }
   const unit=o.fut?'xP':'PTS';
-  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
+  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,right:hdr.right,boxSub:hdr.boxSub,stats:hdr.stats,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
     // A played or live week is re-read when Share is tapped: scores land
     // after the first draw, and keep moving during a live gameweek.
     live:!o.fut&&!o.rolled, gw:o.gw, capId, capName:capPl?capPl.name:''};
@@ -5811,48 +5825,69 @@ function shFit(ctx,txt,max,size,weight){
 }
 function shRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function shDraw(d){
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+function shDraw(d,shirts){
+  const W=1080,H=1410,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.fillStyle='#0f1a10';x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic';
+  // name row: team name left, chip / transfers (or plan / formation) right
+  x.fillStyle='#fff';x.textAlign='left';
+  shFit(x,d.title,560,46,'bold');x.fillText(d.title,60,80);
+  if(d.right){x.textAlign='right';shFit(x,d.right,400,28,'normal');x.fillText(d.right,W-60,78);x.textAlign='left'}
   // score box
   x.font='bold 150px Arial, Helvetica, sans-serif';
   const nw=x.measureText(d.num).width; x.font='bold 44px Arial, Helvetica, sans-serif';
-  const uw=x.measureText(d.unit).width, bw=nw+uw+90, bh=200;
-  x.fillStyle='#fff';shRound(x,60,60,bw,bh,22);x.fill();
-  x.fillStyle='#000';x.textBaseline='alphabetic';
-  x.font='bold 150px Arial, Helvetica, sans-serif';x.fillText(d.num,95,215);
-  x.font='bold 44px Arial, Helvetica, sans-serif';x.fillText(d.unit,95+nw+14,215);
-  // title and lines
-  const tx=60+bw+40, tw=W-tx-60;
-  x.fillStyle='#fff';
-  shFit(x,d.title,tw,58,'bold');x.fillText(d.title,tx,120);
-  shFit(x,d.sub1,tw,34,'normal');x.fillText(d.sub1,tx,180);
-  shFit(x,d.sub2,tw,34,'normal');x.fillText(d.sub2,tx,228);
+  const uw=x.measureText(d.unit).width, bw=nw+uw+90, by=112, bh=200;
+  x.fillStyle='#fff';shRound(x,60,by,bw,bh,22);x.fill();
+  x.fillStyle='#000';
+  x.font='bold 150px Arial, Helvetica, sans-serif';x.fillText(d.num,95,by+155);
+  x.font='bold 44px Arial, Helvetica, sans-serif';x.fillText(d.unit,95+nw+14,by+155);
+  if(d.boxSub){x.fillStyle='#fff';x.textAlign='center';shFit(x,d.boxSub,bw+40,28,'normal');x.fillText(d.boxSub,60+bw/2,by+bh+40);x.textAlign='left'}
+  // four stats, two by two, beside the box
+  const sx=60+bw+50, colW=(W-60-sx)/2;
+  (d.stats||[]).slice(0,4).forEach((st,i)=>{
+    const cx=sx+(i%2)*colW, cy=by+40+Math.floor(i/2)*116;
+    x.fillStyle='#fff';
+    shFit(x,String(st.k).toUpperCase(),colW-16,22,'normal');x.fillText(String(st.k).toUpperCase(),cx,cy);
+    const vs=shFit(x,st.v,colW-(st.arr?50:16),44,'bold');x.fillText(st.v,cx,cy+54);
+    if(st.arr){const aw=x.measureText(st.v).width;x.fillStyle=st.arr==='up'?'#4ec9a0':'#e5657a';
+      x.font='bold '+Math.round(vs*.7)+'px Arial, Helvetica, sans-serif';x.fillText(st.arr==='up'?'▲':'▼',cx+aw+10,cy+52)}
+  });
   // pitch
-  const py=320,ph=880;
+  const py=380,ph=880;
   x.fillStyle='#75B522';x.fillRect(0,py,W,ph);
   x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<ph;i+=110)x.fillRect(0,py+i,W,55);
   x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=4;
   x.strokeRect(330,py-2,420,150);x.beginPath();x.moveTo(0,py+ph/2+60);x.lineTo(W,py+ph/2+60);x.stroke();
   x.beginPath();x.arc(W/2,py+ph/2+60,110,0,Math.PI*2);x.stroke();
-  const rowY=[py+80,py+290,py+500,py+710];
+  // each row: shirt (110px) over a name plate (100px)
+  const rowY=[py+14,py+232,py+450,py+668], SZ=110;
   d.rows.forEach((row,ri)=>{
     const n=row.length||1, gap=16, cw=Math.min(230,(W-80-(n-1)*gap)/n), total=n*cw+(n-1)*gap;
     let cx=(W-total)/2;
     row.forEach(p=>{
-      x.fillStyle=p.cap?'#d9a441':p.inb?'#0b3d2a':'#fff';
-      shRound(x,cx,rowY[ri],cw,120,14);x.fill();
-      x.fillStyle=p.inb&&!p.cap?'#fff':'#000';x.textAlign='center';
-      shFit(x,p.name,cw-20,34,'bold');x.fillText(p.name,cx+cw/2,rowY[ri]+50);
-      x.font='bold 38px Arial, Helvetica, sans-serif';x.fillText((p.val||'')+(p.cap?' (C)':''),cx+cw/2,rowY[ri]+98);
+      const y0=rowY[ri], mid=cx+cw/2;
+      const img=shirts&&shirts[p.id];
+      if(img){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=3;
+        x.drawImage(img,mid-SZ/2,y0,SZ,SZ);x.restore()}
+      if(p.cap){x.fillStyle='#d9a441';x.beginPath();x.arc(mid+SZ/2-6,y0+14,20,0,Math.PI*2);x.fill();
+        x.lineWidth=3;x.strokeStyle='#000';x.stroke();x.fillStyle='#000';x.font='bold 24px Arial, Helvetica, sans-serif';
+        x.textAlign='center';x.fillText('C',mid+SZ/2-6,y0+23)}
+      if(p.inb&&!p.cap){x.fillStyle='#0b3d2a';shRound(x,mid-SZ/2-14,y0,46,28,6);x.fill();
+        x.fillStyle='#fff';x.font='bold 18px Arial, Helvetica, sans-serif';x.textAlign='center';x.fillText('IN',mid-SZ/2+9,y0+21)}
+      const py2=y0+SZ+2;
+      x.fillStyle=p.cap?'#d9a441':'#fff';
+      shRound(x,cx,py2,cw,96,12);x.fill();
+      x.fillStyle='#000';x.textAlign='center';
+      shFit(x,p.name,cw-20,32,'bold');x.fillText(p.name,mid,py2+40);
+      x.font='bold 36px Arial, Helvetica, sans-serif';x.fillText(p.val||'',mid,py2+82);
       x.textAlign='left';cx+=cw+gap;
     });
   });
   // footer
   x.fillStyle='#fff';
-  shFit(x,d.foot||'',W-520,32,'normal');x.fillText(d.foot||'',60,1290);
-  x.font='bold 32px Arial, Helvetica, sans-serif';x.textAlign='right';x.fillText('fplrock.netlify.app',W-60,1290);x.textAlign='left';
+  shFit(x,d.foot||'',W-520,32,'normal');x.fillText(d.foot||'',60,1350);
+  x.font='bold 32px Arial, Helvetica, sans-serif';x.textAlign='right';x.fillText('fplrock.netlify.app',W-60,1350);x.textAlign='left';
   return c;
 }
 function shVeil(){
@@ -5878,12 +5913,29 @@ function shRefresh(d){
   if(d.capId)d.foot=t('shCaptain')+' '+d.capName+' '+v(d.capId);
   if(d.mkText)d.text=d.mkText();
 }
-function shOpen(d){
+function shShirts(d){
+  const list=d.rows.flat(), out={};
+  if(typeof window.shirtSVG!=='function')return Promise.resolve(out);
+  return Promise.all(list.map(p=>new Promise(res=>{
+    if(!p.club)return res();
+    const svg=window.shirtSVG(p.club,{size:220,kit:p.pos==='GKP'?'gk':(p.kit||'home')});
+    const im=new Image();
+    im.onload=()=>{out[p.id]=im;res()};im.onerror=()=>res();
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }))).then(()=>out);
+}
+async function shOpen(d){
   if(!d)return;
   shRefresh(d);
-  const v=shVeil(); SH_CUR={d,canvas:shDraw(d)};
+  const v=shVeil();
+  let shirts={};
+  try{shirts=await shShirts(d)}catch(e){shirts={}}
+  let canvas=shDraw(d,shirts), url;
+  // an SVG the browser treats as foreign would block export: redraw without shirts
+  try{url=canvas.toDataURL('image/png')}catch(e){canvas=shDraw(d,{});url=canvas.toDataURL('image/png')}
+  SH_CUR={d,canvas};
   $('shHead').textContent=t('shTitle');
-  $('shImg').src=SH_CUR.canvas.toDataURL('image/png');
+  $('shImg').src=url;
   $('shImg').alt=d.text;
   const canFiles=!!(navigator.canShare&&navigator.share);
   $('shImgBtn').textContent=canFiles?t('shImg'):t('shSave');
@@ -6801,7 +6853,10 @@ function renderXI(){
   XI_SHARE={title:'FPL Rock '+t('shBest'),num:xiVal,unit:xpMode?'xP':t('xiScoreUnit'),
     sub1:winLabel+' · '+formation+' · £'+cost.toFixed(1)+'m',sub2:t('captain')+' '+cap.name,
     foot:lockedPlayers.length?t('sqLocked')+': '+lockedPlayers.map(p=>p.name).join(', '):'',
-    rows:shRows(xi,shownVal,cap.id,null),
+    rows:shRows(xi,shownVal,cap.id,null,xpNextGW()),
+    right:formation+' · £'+cost.toFixed(1)+'m', boxSub:winLabel+(xpMode?' · '+t('xiPerGw'):''),
+    stats:[{k:t('captain'),v:cap.name},{k:t('xiBudgetK'),v:'£'+(XI_BUDGET-cost).toFixed(1)+'m'},
+      {k:t('xiWindowK'),v:xpMode?span+' '+t('hGW'):'–'},{k:t('xiLockedK'),v:String(lockedPlayers.length)}],
     text:'FPL Rock '+t('shBest')+' · '+winLabel+'\n'+xiVal+' '+(xpMode?'xP':t('xiScoreUnit'))+' · '+formation+' · £'+cost.toFixed(1)+'m\n'
       +xi.map(p=>p.name+(p.id===cap.id?' (C)':'')).join(', ')+'\nfplrock.netlify.app',
     file:'fplrock-best-xi.png'};
