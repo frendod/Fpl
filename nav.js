@@ -1,4 +1,4 @@
-/* nav.js — nav-2026-12-14a
+/* nav.js — nav-2026-12-15a
  *
  * The site menu, in one place. Every page has a placeholder:
  *
@@ -39,20 +39,20 @@
  * nav.js, in both themes.
  */
 (function(){
-  const NAV_BUILD = 'nav-2026-12-14a';
+  const NAV_BUILD = 'nav-2026-12-15a';
 
   /* ── SHARED HEADER STYLE ───────────────────────────────── */
   const SITE_CSS = `
 .masthead-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
-.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);min-width:0;line-height:1.4}
+.eyebrow{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);min-width:0;line-height:1.4}
 .langtoggle,.themtoggle{display:flex;gap:0;flex-shrink:0;border-radius:3px;overflow:hidden}
-.langbtn,.themebtn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
+.langbtn,.themebtn{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.08em;padding:6px 11px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
 .langbtn:hover,.themebtn:hover{color:var(--paper)}
 /* Fixed gold, not var(--accent): index.html fades --accent toward white as the
    season's live data takes over, which left the active EN button white on white
    in light mode. Selected = solid gold + bold black, as for tabs. */
 .langbtn[aria-pressed="true"],.themebtn[aria-pressed="true"]{background:#d9a441;color:#000;font-weight:700}
-.masthead h1,.epc-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em}
+.masthead h1,.epc-title{font-family:Arial,Helvetica,sans-serif;font-size:clamp(34px,7vw,58px);font-weight:400;line-height:.98;letter-spacing:-.01em}
 :where(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid #2f80ff;outline-offset:2px}
 @media (max-width:600px){
   /* Menu: one row that scrolls sideways instead of five wrapped rows. */

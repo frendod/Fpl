@@ -1,17 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-build="targets-2026-12-14b">
+<html lang="en" data-build="targets-2026-12-15a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151c">
-<meta name="build" content="targets-2026-12-14b">
+<meta name="build" content="targets-2026-12-15a">
 <title>Fixture Targets — FPL Model</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* targets-2026-12-14b — companion to index.html, same token system as gw-odds.html */
+/* targets-2026-12-15a — companion to index.html, same token system as gw-odds.html */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -27,57 +24,57 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--ink);color:var(--paper);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;overscroll-behavior-y:none}
+body{background:var(--ink);color:var(--paper);font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;overscroll-behavior-y:none}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(180deg,transparent 0 39px,rgba(232,228,220,.022) 39px 40px)}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 40px calc(20px + env(safe-area-inset-left))}
 
 .masthead{margin-bottom:6px}
 .masthead-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .langtoggle,.themtoggle{display:flex;gap:2px;flex-shrink:0;border:1px solid var(--line2);border-radius:3px;overflow:hidden}
-.langbtn,.themebtn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;padding:4px 9px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
+.langbtn,.themebtn{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.1em;padding:4px 9px;cursor:pointer;border:none;background:transparent;color:var(--dim)}
 .langbtn[aria-pressed="true"]{background:var(--accent);color:#000;font-weight:700}
-.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--dim)}
-h1{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,7vw,54px);font-weight:400;line-height:1;margin-top:6px}
+.eyebrow{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.18em;color:var(--dim)}
+h1{font-family:Arial,Helvetica,sans-serif;font-size:clamp(34px,7vw,54px);font-weight:400;line-height:1;margin-top:6px}
 h1 em{font-style:italic;color:var(--accent-text)}
 img.ball{display:inline-block}
 .subline{margin-top:6px;font-size:13.5px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.tab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:2px;border:1px solid var(--line2);background:transparent;color:var(--dim);text-decoration:none;display:inline-block;line-height:normal}
+.tab{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:2px;border:1px solid var(--line2);background:transparent;color:var(--dim);text-decoration:none;display:inline-block;line-height:normal}
 .tab:hover{color:var(--accent-text)}
 .tab[aria-selected="true"]{background:#d9a441;border-color:#d9a441;color:#000;font-weight:700}
 @media (hover:none) and (pointer:coarse){ .tab{padding:14px 18px} }
 
 .controls{margin-top:18px;display:flex;gap:16px 26px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.ctl label,.ctl .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.ctl label,.ctl .lbl{display:block;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
 .ctl .val{color:var(--accent-text);font-weight:600}
-select{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 10px;border:1px solid var(--line2);border-radius:3px;background:var(--panel2);color:var(--paper);cursor:pointer;min-width:150px}
+select{font-family:Arial,Helvetica,sans-serif;font-size:12px;padding:7px 10px;border:1px solid var(--line2);border-radius:3px;background:var(--panel2);color:var(--paper);cursor:pointer;min-width:150px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden}
-.seg button{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:8px 14px;border:none;background:transparent;color:var(--paper);cursor:pointer}
+.seg button{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.08em;padding:8px 14px;border:none;background:transparent;color:var(--paper);cursor:pointer}
 .seg button[aria-pressed=true]{background:#d9a441;color:#000;font-weight:700}
 .hint{font-size:12.5px;flex-basis:100%}
 th .odds{display:block;font-size:9.5px;letter-spacing:.04em;font-weight:400;margin-top:3px}
 .chip.mkt{box-shadow:inset 0 -3px 0 rgba(255,255,255,.85)}
 .warnbox{margin-top:12px;font-size:12.5px;padding:8px 12px;border:1px solid var(--bad);border-radius:4px}
 
-.legend{display:flex;gap:6px;align-items:center;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;flex-wrap:wrap}
+.legend{display:flex;gap:6px;align-items:center;margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;flex-wrap:wrap}
 .legend .sw{width:26px;height:14px;border-radius:2px;display:inline-block}
 
 .tablewrap{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 table{border-collapse:collapse;width:100%;min-width:max-content}
-th{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;font-weight:600;text-align:center;padding:10px 4px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.12em;font-weight:600;text-align:center;padding:10px 4px;border-bottom:1px solid var(--line2);white-space:nowrap}
 th.l{text-align:left;padding-left:12px}
 td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .sticky{position:sticky;left:0;background:var(--panel);z-index:1}
-td.rk{font-family:'IBM Plex Mono',monospace;font-size:11px;width:30px}
+td.rk{font-family:Arial,Helvetica,sans-serif;font-size:11px;width:30px}
 td.tm{text-align:left;padding-left:10px;font-weight:600;white-space:nowrap}
 td.tm .full{font-weight:400;font-size:12px;margin-left:6px}
-td.ease{font-family:'IBM Plex Mono',monospace;font-weight:600;min-width:92px;padding:0 10px}
+td.ease{font-family:Arial,Helvetica,sans-serif;font-weight:600;min-width:92px;padding:0 10px}
 .bar{height:4px;border-radius:2px;background:var(--line2);margin-top:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:#d9a441}
 .cell{display:flex;flex-direction:column;gap:2px;min-width:62px}
 .chip.mid{color:#111}
 .chip.mid.mkt{box-shadow:inset 0 -3px 0 rgba(0,0,0,.55)}
-.chip{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#fff;border-radius:3px;padding:6px 4px;line-height:1.1;white-space:nowrap}
+.chip{font-family:Arial,Helvetica,sans-serif;font-size:11.5px;font-weight:600;color:#fff;border-radius:3px;padding:6px 4px;line-height:1.1;white-space:nowrap}
 .chip small{font-weight:400;font-size:9.5px;margin-left:3px}
 .chip.blank{background:transparent;color:var(--paper);border:1px dashed var(--line2);font-weight:400}
 tr.team:hover td,tr.team:hover td.sticky{background:var(--panel2)}
@@ -85,20 +82,20 @@ tr.pl td{border-bottom:1px solid var(--line2);padding:0 0 10px}
 .picks{display:flex;gap:8px;flex-wrap:wrap;padding:2px 12px 0 40px;position:sticky;left:0;max-width:min(100%,calc(100vw - 34px))}
 .pk{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:baseline;font-size:13px}
 .pk b{font-weight:600}
-.pk .pos,.pk .meta{font-family:'IBM Plex Mono',monospace;font-size:11px}
+.pk .pos,.pk .meta{font-family:Arial,Helvetica,sans-serif;font-size:11px}
 .pk .pos{font-size:10px}
-.pk .xp{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent-text)}
+.pk .xp{font-family:Arial,Helvetica,sans-serif;font-weight:600;color:var(--accent-text)}
 .pk .warn{color:var(--bad);font-weight:600}
 .pk.none{font-size:12px}
 
 .state{margin-top:40px;text-align:center;font-size:14px}
-.state .mono{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:8px}
-.retry{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;padding:9px 18px;border:1px solid var(--accent);color:var(--accent-text);background:transparent;border-radius:3px;cursor:pointer}
+.state .mono{font-family:Arial,Helvetica,sans-serif;font-size:11px;margin-top:8px}
+.retry{margin-top:16px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.1em;padding:9px 18px;border:1px solid var(--accent);color:var(--accent-text);background:transparent;border-radius:3px;cursor:pointer}
 
 .notes{margin-top:22px;font-size:13px;line-height:1.6;max-width:820px}
-.notes h3{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;margin-bottom:6px;color:var(--accent-text);font-weight:600}
+.notes h3{font-family:Arial,Helvetica,sans-serif;font-size:10.5px;letter-spacing:.16em;margin-bottom:6px;color:var(--accent-text);font-weight:600}
 .notes p{margin-bottom:8px}
-footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.7}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.7}
 @media (max-width:640px){
   td.tm .full{display:none}
   .picks{padding-left:10px;flex-direction:column;gap:5px}
@@ -131,7 +128,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
     <h1><span class="ball" id="ball">⚽</span> <span data-i18n="titleA">Fixture</span> <em data-i18n="titleB">targets</em></h1>
     <div class="subline" id="subline" data-i18n="loading">Loading fixtures…</div>
     <nav class="tabs" role="tablist" data-page="targets"></nav>
-    <script src="nav.js?b=nav-2026-12-14a"></script>
+    <script src="nav.js?b=nav-2026-12-15a"></script>
   </div>
 
   <div class="controls" id="controls" style="display:none">
@@ -179,7 +176,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
 </div>
 
 <script>
-const TARGETS_BUILD = 'targets-2026-12-14b';
+const TARGETS_BUILD = 'targets-2026-12-15a';
 
 /* ══ WHAT THIS PAGE DOES ════════════════════════════════
    One row per club, the next N gameweeks (1–10), easiest first.
