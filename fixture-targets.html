@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-build="targets-2026-12-15f">
+<html lang="en" data-build="targets-2026-12-15g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151c">
-<meta name="build" content="targets-2026-12-15f">
+<meta name="build" content="targets-2026-12-15g">
 <title>Fixture Targets — FPL Model</title>
 <style>
-/* targets-2026-12-15f — companion to index.html, same token system as gw-odds.html */
+/* targets-2026-12-15g — companion to index.html, same token system as gw-odds.html */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -45,6 +45,7 @@ img.ball{display:inline-block}
 @media (hover:none) and (pointer:coarse){ .tab{padding:14px 18px} }
 
 .controls{margin-top:18px;display:flex;gap:16px 26px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+@media(max-width:600px){.controls{margin-top:8px}}
 .ctl label,.ctl .lbl{display:block;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
 .ctl .val{color:var(--accent-text);font-weight:600}
 select{font-family:Arial,Helvetica,sans-serif;font-size:12px;padding:7px 10px;border:1px solid var(--line2);border-radius:3px;background:var(--panel2);color:var(--paper);cursor:pointer;min-width:150px}
@@ -126,9 +127,10 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
       </div>
     </div>
     <h1><span class="ball" id="ball">⚽</span> <span data-i18n="titleA">Fixture</span> <em data-i18n="titleB">targets</em></h1>
-    <div class="subline" id="subline" data-i18n="loading">Loading fixtures…</div>
     <nav class="tabs" role="tablist" data-page="targets"></nav>
-    <script src="nav.js?b=nav-2026-12-15f"></script>
+    <script src="nav.js?b=nav-2026-12-15g"></script>
+    <!-- status line sits under the menu, as on Price changes -->
+    <div class="subline" id="subline" data-i18n="loading">Loading fixtures…</div>
   </div>
 
   <div class="controls" id="controls" style="display:none">
@@ -176,7 +178,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
 </div>
 
 <script>
-const TARGETS_BUILD = 'targets-2026-12-15f';
+const TARGETS_BUILD = 'targets-2026-12-15g';
 
 /* ══ WHAT THIS PAGE DOES ════════════════════════════════
    One row per club, the next N gameweeks (1–10), easiest first.

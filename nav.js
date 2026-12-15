@@ -1,4 +1,4 @@
-/* nav.js — nav-2026-12-15f
+/* nav.js — nav-2026-12-15g
  *
  * The site menu, in one place. Every page has a placeholder:
  *
@@ -39,7 +39,7 @@
  * nav.js, in both themes.
  */
 (function(){
-  const NAV_BUILD = 'nav-2026-12-15f';
+  const NAV_BUILD = 'nav-2026-12-15g';
 
   /* ── SHARED HEADER STYLE ───────────────────────────────── */
   const SITE_CSS = `
@@ -75,14 +75,14 @@
   .masthead-meta{width:auto;margin:0}
   .masthead-meta .evidence,.data-status-label,.masthead-bottom{display:none}
   .data-status-icon{font-size:18px}
-  /* Compact header (nav-2026-12-15f): smaller title, less padding, and a
+  /* Compact header (nav-2026-12-15g): smaller title, less padding, and a
      short gap under the menu, so the page content starts higher. */
   .masthead{padding:calc(8px + env(safe-area-inset-top)) 0 8px !important}
   .masthead-row{margin-bottom:2px !important}
   .masthead-hero{margin-top:2px !important}
   .masthead h1,.epc-title{font-size:28px !important}
   nav.tabs{margin-bottom:8px !important}
-  /* One top padding only (nav-2026-12-15f). index.html pads the masthead; the
+  /* One top padding only (nav-2026-12-15g). index.html pads the masthead; the
      companion pages also padded their .wrap (gw-odds, fixture-targets) or used
      their own header block (price-changes), so the status-bar inset was added
      twice and their stamp line sat ~60px lower than My Team's. */
@@ -91,6 +91,10 @@
   .masthead .subline{font-size:12px !important;line-height:1.4 !important;margin:2px 0 0 !important;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .masthead .subline{flex-wrap:nowrap !important;gap:8px !important}
+  /* Status line now sits under the menu; keep the block below it tight */
+  .wrap>.masthead{margin-bottom:8px !important}
+  .masthead nav.tabs+script+.subline,.masthead nav.tabs+.subline{margin-top:0 !important}
+  .gwnav{margin-top:8px !important}
   .masthead nav.tabs,.epc-header nav.tabs{margin-top:6px !important}
   .epc-header .epc-topline{margin-top:-6px}
   .epc-header{padding-top:calc(8px + env(safe-area-inset-top)) !important;gap:8px !important}
