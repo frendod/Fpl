@@ -1851,6 +1851,19 @@ tbody tr.dead td:first-child{padding-left:26px}
 .xi2-frame{background:var(--panel);border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-top:16px}
 .xi2-frame .panel{border:0;margin:0;border-radius:0}
 .pln-inmark.xi-lock{background:#d9a441;color:#000}
+/* My Team (app-2026-12-15g): pitch sits straight under the score card, with
+   Pitch / List in its top-left corner and Points / Price in its top-right. */
+#teamBody .mt2-hero{padding-bottom:2px;border-bottom:0}
+#teamBody .mt2-pz{position:relative;padding-top:0}
+#teamBody .mt2-pz .pitch{border-top-left-radius:0;border-top-right-radius:0}
+#teamBody .mt2-pzbar{position:absolute;top:16px;left:20px;right:20px;z-index:4;margin:0;pointer-events:none}
+#teamBody .mt2-pzbar .mt2-pzlabel{display:none}
+#teamBody .mt2-pzbar .cvbar{width:100%;justify-content:space-between;pointer-events:none}
+#teamBody .mt2-pzbar .objseg{pointer-events:auto;background:rgba(10,20,12,.72);border-color:rgba(255,255,255,.55);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#teamBody .mt2-pzbar .objseg button{font-size:10px;padding:6px 9px;color:#fff}
+#teamBody .mt2-pzbar .objseg button[aria-pressed="true"]{color:#000}
+#teamBody .mt2-pzbar .cvbar>.objseg:only-child{margin-left:auto}
+.mt2-hint{font-size:11.5px;color:var(--paper);padding:0 4px 8px;line-height:1.4}
 /* Arial is wider than Plex Mono: tighter fixture chips so 'BOU A' fits a card */
 .pcard .fixbox{font-size:clamp(5.5px,10.5cqw,13px);letter-spacing:-.05em}
 </style>
@@ -2109,7 +2122,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15f';
+const APP_BUILD = 'app-2026-12-15g';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5316,6 +5329,7 @@ function renderUserTeam(){
     +'</div>'
     +'</div>'
     +(fut?'':'<div id="mtList" class="mt-list"'+(listOn?'':' hidden')+'>'+(listOn?mtListHTML(picks):'')+'</div>')
+    +(fut&&plnReady()?'<div class="mt2-hint">'+esc(t('mtTapHint'))+'</div>':'')
     +'<div class="mt2-acts">'
       +(wiOK?'<button type="button" class="mt2-pill gold" data-wi aria-expanded="'+MTW.open+'">'+esc(t('mtWhatIf'))+(MTW.open?' ▴':' ▾')+'</button>':'')
       +'<button type="button" class="mt2-pill" data-share>'+SH_ICON+esc(t('mtShare'))+'</button></div>'
