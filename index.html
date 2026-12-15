@@ -2108,7 +2108,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15a';
+const APP_BUILD = 'app-2026-12-15b';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5770,7 +5770,7 @@ let MT_SHARE=null, XI_SHARE=null, SH_CUR=null;
 function shRows(list,val,capId,inIds){
   // list: player records with pos; val(id) -> shown value
   const by={GKP:[],DEF:[],MID:[],FWD:[]};
-  list.forEach(pl=>{if(by[pl.pos])by[pl.pos].push({name:pl.name,val:val(pl.id),cap:pl.id===capId,inb:!!(inIds&&inIds.has(pl.id))})});
+  list.forEach(pl=>{if(by[pl.pos])by[pl.pos].push({id:pl.id,name:pl.name,val:val(pl.id),cap:pl.id===capId,inb:!!(inIds&&inIds.has(pl.id))})});
   return [by.GKP,by.DEF,by.MID,by.FWD];
 }
 function mtShareData(o){
@@ -5795,9 +5795,14 @@ function mtShareData(o){
     foot=o.plnWeek?o.plnWeek.trs.map(tr=>{const a=plnP(tr.out),b=plnP(tr.in);return a&&b?a.name+' → '+b.name:''}).filter(Boolean).join(', '):'';
   }
   const unit=o.fut?'xP':'PTS';
-  const text=name+' · '+G(o.gw)+(o.fut?' plan':'')+'\n'+o.total+' '+unit+' · '+sub1.replace(/^\S+ · /,'')+'\n'
-    +xiPl.map(p=>p.name+(p.id===capId?' (C)':'')).join(', ')+(foot&&o.fut?'\n'+foot:'')+'\nfplrock.netlify.app';
-  return {title:name,num:String(o.total),unit,sub1,sub2,foot,rows,text,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png'};
+  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
+    // A played or live week is re-read when Share is tapped: scores land
+    // after the first draw, and keep moving during a live gameweek.
+    live:!o.fut&&!o.rolled, gw:o.gw, capId, capName:capPl?capPl.name:''};
+  d.mkText=()=>name+' · '+G(o.gw)+(o.fut?' plan':'')+'\n'+d.num+' '+unit+' · '+d.sub1.replace(/^\S+ · /,'')+'\n'
+    +xiPl.map(p=>p.name+(p.id===capId?' (C)':'')).join(', ')+(d.foot&&o.fut?'\n'+d.foot:'')+'\nfplrock.netlify.app';
+  d.text=d.mkText();
+  return d;
 }
 function shFit(ctx,txt,max,size,weight){
   let s=size; ctx.font=weight+' '+s+'px Arial, Helvetica, sans-serif';
@@ -5864,8 +5869,18 @@ function shVeil(){
   }
   return v;
 }
+function shRefresh(d){
+  if(!d||!d.live||!userTeam||userTeam.gw!==d.gw||userTeam.isFuture)return;
+  const sc=userTeam.gwScores||{};
+  const v=id=>sc[id]!==undefined?String(displayPoints(id,sc[id])):'–';
+  d.rows.forEach(r=>r.forEach(p=>{p.val=v(p.id)}));
+  d.num=String(calculateGWTotal());
+  if(d.capId)d.foot=t('shCaptain')+' '+d.capName+' '+v(d.capId);
+  if(d.mkText)d.text=d.mkText();
+}
 function shOpen(d){
   if(!d)return;
+  shRefresh(d);
   const v=shVeil(); SH_CUR={d,canvas:shDraw(d)};
   $('shHead').textContent=t('shTitle');
   $('shImg').src=SH_CUR.canvas.toDataURL('image/png');
