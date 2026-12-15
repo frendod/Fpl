@@ -1,4 +1,4 @@
-/* nav.js — nav-2026-12-15a
+/* nav.js — nav-2026-12-15b
  *
  * The site menu, in one place. Every page has a placeholder:
  *
@@ -39,7 +39,7 @@
  * nav.js, in both themes.
  */
 (function(){
-  const NAV_BUILD = 'nav-2026-12-15a';
+  const NAV_BUILD = 'nav-2026-12-15b';
 
   /* ── SHARED HEADER STYLE ───────────────────────────────── */
   const SITE_CSS = `
@@ -75,6 +75,13 @@
   .masthead-meta{width:auto;margin:0}
   .masthead-meta .evidence,.data-status-label,.masthead-bottom{display:none}
   .data-status-icon{font-size:18px}
+  /* Compact header (nav-2026-12-15b): smaller title, less padding, and a
+     short gap under the menu, so the page content starts higher. */
+  .masthead{padding:calc(8px + env(safe-area-inset-top)) 0 8px !important}
+  .masthead-row{margin-bottom:2px !important}
+  .masthead-hero{margin-top:2px !important}
+  .masthead h1,.epc-title{font-size:28px !important}
+  nav.tabs{margin-bottom:8px !important}
 }`;
   if (!document.getElementById('site-css')) {
     const st = document.createElement('style');
