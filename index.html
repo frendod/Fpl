@@ -2108,7 +2108,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15d';
+const APP_BUILD = 'app-2026-12-15e';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5776,6 +5776,14 @@ function shRows(list,val,capId,inIds,gw){
       club:short?short.short_name:'',pos:pl.pos,kit:gw?kitForGw(pl.teamId,gw):'home'})});
   return [by.GKP,by.DEF,by.MID,by.FWD];
 }
+function shBench(list,val,inIds,gw){
+  const gk=list.filter(p=>p.pos==='GKP'), out=list.filter(p=>p.pos!=='GKP');
+  return gk.concat(out).map((pl,i)=>{
+    const short=(bootstrap&&bootstrap.teams||[]).find(tm=>tm.id===pl.teamId);
+    return {id:pl.id,name:pl.name,val:val(pl.id),inb:!!(inIds&&inIds.has(pl.id)),club:short?short.short_name:'',pos:pl.pos,
+      kit:gw?kitForGw(pl.teamId,gw):'home',label:pl.pos==='GKP'?pl.pos:(i-gk.length+1)+'. '+pl.pos};
+  });
+}
 function mtShareData(o){
   const G=t('plnGw'), name=userTeam.teamName||userTeam.username||'Team';
   const xiPl=o.xi.map(p=>players.find(x=>x.id===p.element)).filter(Boolean);
@@ -5784,6 +5792,10 @@ function mtShareData(o){
   const inIds=new Set();
   if(o.fut&&userTeam.plan&&userTeam.plan.base)xiPl.forEach(p=>{if(!userTeam.plan.base.order.includes(p.id))inIds.add(p.id)});
   const rows=shRows(xiPl,id=>o.SHV[id]!=null?String(o.SHV[id]):'',capId,inIds,o.gw);
+  const benchPl=o.picks.filter(p=>p.position>=12).sort((a,b)=>a.position-b.position)
+    .map(p=>players.find(x=>x.id===p.element)).filter(Boolean);
+  if(o.fut&&userTeam.plan&&userTeam.plan.base)benchPl.forEach(p=>{if(!userTeam.plan.base.order.includes(p.id))inIds.add(p.id)});
+  const bench=shBench(benchPl,id=>o.SHV[id]!=null?String(o.SHV[id]):'',inIds,o.gw);
   const chip=activeChipLabel()||t('mtNoChipShort');
   let sub1,sub2,foot,hdr;
   if(!o.fut){
@@ -5809,7 +5821,7 @@ function mtShareData(o){
         {k:t('mtHitsK'),v:r.hits?'−'+r.hits:'0'},{k:t('mtPlanK')(o.parts.we-o.parts.ws+1),v:o.parts.winNet.toFixed(1)}]:[]};
   }
   const unit=o.fut?'xP':'PTS';
-  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,right:hdr.right,boxSub:hdr.boxSub,stats:hdr.stats,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
+  const d={title:name,num:String(o.total),unit,sub1,sub2,foot,rows,bench,right:hdr.right,boxSub:hdr.boxSub,stats:hdr.stats,file:'fplrock-'+(o.fut?'plan-':'team-')+'gw'+o.gw+'.png',
     // A played or live week is re-read when Share is tapped: scores land
     // after the first draw, and keep moving during a live gameweek.
     live:!o.fut&&!o.rolled, gw:o.gw, capId, capName:capPl?capPl.name:''};
@@ -5826,7 +5838,7 @@ function shFit(ctx,txt,max,size,weight){
 function shRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function shDraw(d,shirts){
-  const W=1080,H=1410,c=document.createElement('canvas');c.width=W;c.height=H;
+  const W=1080,H=1670,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.fillStyle='#0f1a10';x.fillRect(0,0,W,H);
   x.textBaseline='alphabetic';
@@ -5884,10 +5896,32 @@ function shDraw(d,shirts){
       x.textAlign='left';cx+=cw+gap;
     });
   });
+  // bench: the darker band under the pitch, as on the page
+  const bY=py+ph, bH=260, B=d.bench||[];
+  x.fillStyle='#66923A';x.fillRect(0,bY,W,bH);
+  x.fillStyle='rgba(255,255,255,.5)';x.fillRect(0,bY,W,4);
+  if(B.length){
+    const n=B.length, gap=16, cw=Math.min(220,(W-80-(n-1)*gap)/n), total=n*cw+(n-1)*gap, BS=86;
+    let cx=(W-total)/2;
+    B.forEach(p=>{
+      const mid=cx+cw/2;
+      x.fillStyle='#0d1a00';x.textAlign='center';x.font='bold 24px Arial, Helvetica, sans-serif';x.fillText(p.label,mid,bY+38);
+      const img=shirts&&shirts[p.id];
+      if(img){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(img,mid-BS/2,bY+50,BS,BS);x.restore()}
+      if(p.inb){x.fillStyle='#0b3d2a';shRound(x,mid-BS/2-14,bY+50,46,28,6);x.fill();
+        x.fillStyle='#fff';x.font='bold 18px Arial, Helvetica, sans-serif';x.fillText('IN',mid-BS/2+9,bY+71)}
+      const py2=bY+50+BS+2;
+      x.fillStyle='#fff';shRound(x,cx,py2,cw,84,12);x.fill();
+      x.fillStyle='#000';shFit(x,p.name,cw-20,28,'bold');x.fillText(p.name,mid,py2+34);
+      x.font='bold 32px Arial, Helvetica, sans-serif';x.fillText(p.val||'',mid,py2+72);
+      x.textAlign='left';cx+=cw+gap;
+    });
+  }
   // footer
+  const fy=bY+bH+90;
   x.fillStyle='#fff';
-  shFit(x,d.foot||'',W-520,32,'normal');x.fillText(d.foot||'',60,1350);
-  x.font='bold 32px Arial, Helvetica, sans-serif';x.textAlign='right';x.fillText('fplrock.netlify.app',W-60,1350);x.textAlign='left';
+  shFit(x,d.foot||'',W-520,32,'normal');x.fillText(d.foot||'',60,fy);
+  x.font='bold 32px Arial, Helvetica, sans-serif';x.textAlign='right';x.fillText('fplrock.netlify.app',W-60,fy);x.textAlign='left';
   return c;
 }
 function shVeil(){
@@ -5909,12 +5943,13 @@ function shRefresh(d){
   const sc=userTeam.gwScores||{};
   const v=id=>sc[id]!==undefined?String(displayPoints(id,sc[id])):'–';
   d.rows.forEach(r=>r.forEach(p=>{p.val=v(p.id)}));
+  (d.bench||[]).forEach(p=>{p.val=v(p.id)});
   d.num=String(calculateGWTotal());
   if(d.capId)d.foot=t('shCaptain')+' '+d.capName+' '+v(d.capId);
   if(d.mkText)d.text=d.mkText();
 }
 function shShirts(d){
-  const list=d.rows.flat(), out={};
+  const list=d.rows.flat().concat(d.bench||[]), out={};
   if(typeof window.shirtSVG!=='function')return Promise.resolve(out);
   return Promise.all(list.map(p=>new Promise(res=>{
     if(!p.club)return res();
@@ -6854,6 +6889,7 @@ function renderXI(){
     sub1:winLabel+' · '+formation+' · £'+cost.toFixed(1)+'m',sub2:t('captain')+' '+cap.name,
     foot:lockedPlayers.length?t('sqLocked')+': '+lockedPlayers.map(p=>p.name).join(', '):'',
     rows:shRows(xi,shownVal,cap.id,null,xpNextGW()),
+    bench:shBench(bench,id=>{const p=bench.find(x=>x.id===id);return p?objDisplay(p).toFixed(1):''},null,xpNextGW()),
     right:formation+' · £'+cost.toFixed(1)+'m', boxSub:winLabel+(xpMode?' · '+t('xiPerGw'):''),
     stats:[{k:t('captain'),v:cap.name},{k:t('xiBudgetK'),v:'£'+(XI_BUDGET-cost).toFixed(1)+'m'},
       {k:t('xiWindowK'),v:xpMode?span+' '+t('hGW'):'–'},{k:t('xiLockedK'),v:String(lockedPlayers.length)}],
