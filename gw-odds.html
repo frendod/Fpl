@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* odds-page-2026-12-15a — companion to index.html, same token system */
+/* odds-page-2026-12-15d — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -96,6 +96,16 @@ h1 em{font-style:italic;color:var(--accent-text)}
   border-radius:3px;cursor:pointer;
 }
 .retry:hover{background:var(--accent);color:var(--ink)}
+
+/* Goals and clean-sheet report (odds-page-2026-12-15b): one shareable image
+   for the whole gameweek, drawn on a canvas from the cards' own numbers. */
+.report{grid-column:1/-1;margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.report-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.report-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper)}
+.report-btns{display:flex;gap:8px;flex-wrap:wrap}
+.report-btn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:9px 14px;min-height:40px;border:1px solid var(--accent);border-radius:3px;background:transparent;color:var(--accent-text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.report-btn:hover{background:var(--accent);color:#000}
+.report img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
 
 /* Fixture cards lay out as a responsive grid: one column on phones, two or
    three across on a desktop window. Day headings are grid items too, so they
@@ -272,7 +282,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-15a';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-15d';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -316,6 +326,23 @@ const I18N = {
     xgLabel: 'xG',
     cleanSheetLabel: 'clean sheet',
     noOddsForFixture: 'No odds captured for this fixture',
+    reportTitle: 'Goals and CS Odds',
+    reportShare: 'Share image',
+    reportDownload: 'Download',
+    reportHeading: 'Goals and CS Odds',
+    reportSub: (when) => `From the correct-score market · updated ${when}`,
+    reportGoals: 'Proj. goals',
+    reportCs: 'CS %',
+    reportFoot: 'Devigged Unibet correct-score market · fplrock.netlify.app/gw-odds',
+    diffTitle: (own) => `Differentials · likeliest scorers under ${own}% owned`,
+    colPrice: '£m', colGoal: 'Goal', colInv: 'G or A', colOwn: 'Own',
+    noPlayers: 'FPL player list unavailable — try again later',
+    scorersTitle: 'Top scorers',
+    scorersHeading: 'Top scorers',
+    scorersSub: (when) => `Bookmaker player markets · updated ${when}`,
+    listGoal: 'Anytime goalscorer',
+    listInv: 'To score or assist',
+    scorersFoot: 'Unibet player markets scaled to the correct-score goals · FPL price and ownership · fplrock.netlify.app/gw-odds',
     exchTitle: 'Exchanges',
     exchCols: 'H · D · A',
     exchVs: 'vs Unibet',
@@ -378,6 +405,23 @@ const I18N = {
     xgLabel: 'xG',
     cleanSheetLabel: 'portería a cero',
     noOddsForFixture: 'No hay cuotas capturadas para este partido',
+    reportTitle: 'Cuotas de goles y porterías a cero',
+    reportShare: 'Compartir imagen',
+    reportDownload: 'Descargar',
+    reportHeading: 'Cuotas de goles y porterías a cero',
+    reportSub: (when) => `Del mercado de resultado exacto · actualizado ${when}`,
+    reportGoals: 'Goles proy.',
+    reportCs: 'P. a cero',
+    reportFoot: 'Mercado de resultado exacto de Unibet sin margen · fplrock.netlify.app/gw-odds',
+    diffTitle: (own) => `Diferenciales · goleadores más probables con menos del ${own}%`,
+    colPrice: '£m', colGoal: 'Gol', colInv: 'G o A', colOwn: 'Prop.',
+    noPlayers: 'Lista de jugadores de FPL no disponible — inténtalo más tarde',
+    scorersTitle: 'Máximos goleadores',
+    scorersHeading: 'Máximos goleadores',
+    scorersSub: (when) => `Mercados de jugadores · actualizado ${when}`,
+    listGoal: 'Marca en cualquier momento',
+    listInv: 'Marca o asiste',
+    scorersFoot: 'Mercados de jugadores de Unibet ajustados a los goles del resultado exacto · precio y propiedad de FPL · fplrock.netlify.app/gw-odds',
     exchTitle: 'Mercados',
     exchCols: 'L · E · V',
     exchVs: 'vs Unibet',
@@ -768,7 +812,10 @@ function indexPlayers(bootstrap){
   const teamShort = {};
   (bootstrap.teams || []).forEach(tm => { teamShort[tm.id] = tm.short_name; });
   const list = bootstrap.elements.map(e => ({
-    web: e.web_name, team: e.team,
+    id: e.id, web: e.web_name, team: e.team,
+    cost: e.now_cost != null ? e.now_cost / 10 : null,
+    own: e.selected_by_percent != null ? parseFloat(e.selected_by_percent) : null,
+    pos: ['', 'GKP', 'DEF', 'MID', 'FWD'][e.element_type] || '',
     full: nameKey(`${e.first_name} ${e.second_name}`),
     last: nameKey(e.second_name).split(' ').pop(),
     webKey: nameKey(e.web_name),
@@ -1011,7 +1058,10 @@ function buildCard(fixtureId, data, scoreMap, deadlineIso){
   }
 
   const pm = pmFor(fixtureId, data, point);
-  return { row, point, note, tl, news, pm };
+
+  const capturedAt = point === 'kickoff' ? (kf && kf.capturedAt) : (data.files[point] && data.files[point].capturedAt);
+  return { row, point, note, tl, news, pm, capturedAt };
+
 }
 
 function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
@@ -1107,8 +1157,290 @@ function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
     });
   });
 
+  renderReport(gw, Object.values(rowsByDay).flat());
   document.getElementById('footer').style.display = 'block';
 }
+
+/* ── GOALS AND CS ODDS + TOP SCORERS REPORTS ──────────────
+ * Two shareable PNGs per gameweek, drawn on a canvas:
+ *   Goals and CS Odds   every fixture's projected goals and clean-sheet
+ *                       chance, plus differentials: the likeliest scorers
+ *                       few FPL managers own.
+ *   Top scorers         the likeliest goalscorers, and the likeliest to
+ *                       score or assist, across the gameweek.
+ * Always the dark palette, whatever the page theme, so a shared image looks
+ * the same everywhere.
+ *
+ * PLAYER PROBABILITIES. A goalscorer market cannot be devigged by making it
+ * sum to 1, because a match has many scorers. Instead each price becomes a
+ * goal rate (p = 1 - e^-rate), and the fixture's rates are scaled so they add
+ * up to the fixture's projected goals from the correct-score book, less ~4%
+ * for own goals. The same scale is applied to score-or-assist, which has no
+ * total of its own to scale to; the book's margin is similar on both. The
+ * scale only ever shrinks: k is capped at 1. A player in two fixtures (a
+ * double gameweek) gets the chance of at least one, across both. */
+const RPT = { w: 1600, ink: '#10151c', panel: '#171d26', line: 'rgba(232,228,220,.12)',
+  white: '#ffffff', gold: '#d9a441', teal: '#4ec9a0' };
+const RPT_HI = { goals: 1.75, cs: 30 };
+const DIFF_OWN = 10, DIFF_ROWS = 18, TOP_ROWS = 20, OWN_GOALS_SHARE = 0.04;
+
+function reportData(cards){
+  const fx = cards.filter(c => c.row && c.row.derived && !c.row.actual)
+    .sort((a, b) => new Date(a.row.kickoff) - new Date(b.row.kickoff))
+    .map(c => {
+      const r = c.row, d = r.derived;
+      return {
+        kickoff: r.kickoff, capturedAt: c.capturedAt,
+        sides: [
+          { short: shortOf(r.home) || r.home.slice(0, 3).toUpperCase(), goals: d.lamH, cs: d.csH },
+          { short: shortOf(r.away) || r.away.slice(0, 3).toUpperCase(), goals: d.lamA, cs: d.csA },
+        ],
+      };
+    });
+  const latest = fx.map(f => f.capturedAt).filter(Boolean).sort().pop() || null;
+  return { fx, latest, players: playerOdds(cards) };
+}
+
+function marketRates(book, name){
+  const mk = marketByName(book, name);
+  const out = new Map();
+  ((mk && mk.odds) || []).forEach(o => {
+    const v = parseFloat(o.over);
+    if (Number.isFinite(v) && v > 1) out.set(o.label, -Math.log(1 - 1 / v));
+  });
+  return out;
+}
+function playerOdds(cards){
+  if (!PLAYERS) return null;
+  const byId = new Map();
+  cards.forEach(c => {
+    const r = c.row;
+    if (!r || !r.ev || !r.derived || r.actual) return;
+    const book = bestBook(r.ev);
+    const goal = marketRates(book, 'Anytime Goalscorer');
+    if (!goal.size) return;
+    const inv = marketRates(book, 'Player To Score or Assist');
+    const target = (r.derived.lamH + r.derived.lamA) * (1 - OWN_GOALS_SHARE);
+    let sum = 0; goal.forEach(v => { sum += v; });
+    const k = sum > 0 ? Math.min(1, target / sum) : 1;
+    const teamIds = [r.fplHome, r.fplAway].filter(x => x != null);
+    const labels = new Set([...goal.keys(), ...inv.keys()]);
+    labels.forEach(label => {
+      const pl = findPlayer(label, teamIds);
+      if (!pl || pl.id == null) return;
+      const e = byId.get(pl.id) || { pl, missGoal: 1, missInv: 1, hasGoal: false, hasInv: false };
+      if (goal.has(label)){ e.missGoal *= Math.exp(-k * goal.get(label)); e.hasGoal = true; }
+      if (inv.has(label)){ e.missInv *= Math.exp(-k * inv.get(label)); e.hasInv = true; }
+      byId.set(pl.id, e);
+    });
+  });
+  return [...byId.values()].map(e => ({
+    name: e.pl.web, short: PLAYERS.teamShort[e.pl.team] || '', pos: e.pl.pos,
+    cost: e.pl.cost, own: e.pl.own,
+    goal: e.hasGoal ? (1 - e.missGoal) * 100 : null,
+    inv: e.hasInv ? (1 - e.missInv) * 100 : null,
+  }));
+}
+
+function rptFont(px, kind, weight){
+  const fam = kind === 'serif' ? "'Instrument Serif', Georgia, serif"
+    : kind === 'mono' ? "'IBM Plex Mono', monospace" : "'IBM Plex Sans', system-ui, sans-serif";
+  return `${weight || 400} ${px}px ${fam}`;
+}
+function rptRound(ctx, x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function rptDay(iso){
+  return new Date(iso).toLocaleDateString(LANG === 'es' ? 'es-ES' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function rptTime(iso){
+  return new Date(iso).toLocaleTimeString(LANG === 'es' ? 'es-ES' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+function rptCanvas(H){
+  const cv = document.createElement('canvas');
+  cv.width = RPT.w * 2; cv.height = H * 2;
+  const ctx = cv.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.fillStyle = RPT.ink; ctx.fillRect(0, 0, RPT.w, H);
+  return { cv, ctx };
+}
+function rptHeader(ctx, heading, gw, sub){
+  const P = 56, head = heading + ' ';
+  ctx.fillStyle = RPT.white; ctx.font = rptFont(64, 'serif'); ctx.fillText(head, P, 100);
+  ctx.fillStyle = RPT.gold; ctx.fillText('GW' + gw, P + ctx.measureText(head).width, 100);
+  ctx.fillStyle = RPT.white; ctx.font = rptFont(16, 'mono'); ctx.fillText(sub, P, 136);
+  ctx.textAlign = 'right'; ctx.font = rptFont(18, 'mono', 600); ctx.fillStyle = RPT.gold;
+  ctx.fillText('FPL ROCK', RPT.w - P, 100); ctx.textAlign = 'left';
+}
+function rptFooter(ctx, H, text){
+  const P = 56;
+  ctx.strokeStyle = RPT.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(P, H - 60); ctx.lineTo(RPT.w - P, H - 60); ctx.stroke();
+  ctx.fillStyle = RPT.white; ctx.font = rptFont(14, 'mono'); ctx.textAlign = 'center';
+  ctx.fillText(text, RPT.w / 2, H - 30); ctx.textAlign = 'left';
+}
+function rptDot(ctx, x, y, r, short){
+  ctx.fillStyle = clubColor(short); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1; ctx.stroke();
+}
+const rptPct = v => v == null ? '—' : (v >= 9.5 ? Math.round(v) : v.toFixed(1)) + '%';
+
+/* A ranked player table: rank, club dot, name, club and position, price, the
+ * key probability with a bar, an optional second probability, ownership. */
+function rptPlayerTable(ctx, x, y, w, rowH, title, items, key, color, second){
+  ctx.fillStyle = RPT.white; ctx.font = rptFont(12, 'mono');
+  ctx.fillText(title.toUpperCase(), x, y - 34);
+  /* With a second probability column there is no room for a bar, so the
+   * table goes plain: rank, name, club, price, two percentages, ownership. */
+  const cols = second
+    ? { rank: x + 10, dot: x + 46, name: x + 60, club: x + w * 0.44, price: x + w * 0.64,
+        val: x + w * 0.76, second: x + w * 0.88, own: x + w - 10 }
+    : { rank: x + 10, dot: x + 46, name: x + 60, club: x + w * 0.42, price: x + w * 0.60,
+        bar: x + w * 0.63, val: x + w * 0.86, own: x + w - 10 };
+  ctx.font = rptFont(11, 'mono');
+  ctx.textAlign = 'right';
+  ctx.fillText(t('colPrice'), cols.price, y - 10);
+  ctx.fillText(key === 'goal' ? t('colGoal') : t('colInv'), cols.val, y - 10);
+  if (second) ctx.fillText(second === 'goal' ? t('colGoal') : t('colInv'), cols.second, y - 10);
+  ctx.fillText(t('colOwn'), cols.own, y - 10);
+  ctx.textAlign = 'left';
+  if (!items) { ctx.font = rptFont(14, 'mono'); ctx.fillText(t('noPlayers'), x, y + 24); return; }
+  const max = Math.max(...items.map(p => p[key] || 0), 1);
+  ctx.textBaseline = 'middle';
+  items.forEach((p, i) => {
+    const ry = y + i * rowH, mid = ry + rowH / 2;
+    if (i % 2 === 0){ ctx.fillStyle = RPT.panel; ctx.fillRect(x, ry, w, rowH); }
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(13, 'mono'); ctx.textAlign = 'right';
+    ctx.fillText(String(i + 1), cols.rank + 18, mid); ctx.textAlign = 'left';
+    rptDot(ctx, cols.dot, mid, 5, p.short);
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(16, 'sans', 600);
+    let name = p.name;
+    while (ctx.measureText(name).width > cols.club - cols.name - 10 && name.length > 3) name = name.slice(0, -2) + '…';
+    ctx.fillText(name, cols.name, mid);
+    ctx.font = rptFont(13, 'mono'); ctx.fillText(`${p.short} ${p.pos}`, cols.club, mid);
+    ctx.textAlign = 'right';
+    ctx.fillText(p.cost != null ? p.cost.toFixed(1) : '—', cols.price, mid);
+    ctx.textAlign = 'left';
+    if (cols.bar){
+      const barEnd = cols.val - 52;
+      ctx.fillStyle = color;
+      ctx.fillRect(cols.bar, mid - rowH * 0.24, Math.max(2, (p[key] || 0) / max * (barEnd - cols.bar)), rowH * 0.48);
+    }
+    ctx.fillStyle = second ? color : RPT.white; ctx.font = rptFont(14, 'mono', 600); ctx.textAlign = 'right';
+    ctx.fillText(rptPct(p[key]), cols.val, mid);
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(14, 'mono');
+    if (second) ctx.fillText(rptPct(p[second]), cols.second, mid);
+    ctx.fillText(p.own != null ? p.own.toFixed(1) + '%' : '—', cols.own, mid);
+    ctx.textAlign = 'left';
+  });
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawGoalsCs(gw, data){
+  const W = RPT.w, P = 56, colGap = 20, leftW = 900;
+  const rightX = P + leftW + 44, rightW = W - rightX - P;
+  const rowsLeft = Math.ceil(data.fx.length / 2);
+  const blockH = 130, blockGap = 12, top = 180;
+  const leftH = rowsLeft * (blockH + blockGap);
+  const diff = data.players
+    ? data.players.filter(p => p.goal != null && p.own != null && p.own < DIFF_OWN)
+        .sort((a, b) => b.goal - a.goal).slice(0, DIFF_ROWS)
+    : null;
+  const rowH = Math.max(28, Math.min(38, Math.floor(leftH / DIFF_ROWS)));
+  const H = top + Math.max(leftH, DIFF_ROWS * rowH) + 90;
+  const { cv, ctx } = rptCanvas(H);
+  rptHeader(ctx, t('reportHeading'), gw, t('reportSub')(data.latest ? `${rptDay(data.latest)} ${rptTime(data.latest)}` : '—'));
+
+  const colW = (leftW - colGap) / 2;
+  const cell = (cx, ry, w, val, hi, color) => {
+    if (hi){ ctx.fillStyle = color; ctx.globalAlpha = .3; rptRound(ctx, cx, ry + 5, w, 40, 4); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(26, 'mono', 500); ctx.textAlign = 'right';
+    ctx.fillText(val, cx + w - 12, ry + 34); ctx.textAlign = 'left';
+  };
+  [0, 1].forEach(ci => {
+    const x = P + ci * (colW + colGap);
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(12, 'mono'); ctx.textAlign = 'right';
+    ctx.fillText(t('reportGoals').toUpperCase(), x + colW - 118, top - 12);
+    ctx.fillText(t('reportCs').toUpperCase(), x + colW - 16, top - 12);
+    ctx.textAlign = 'left';
+  });
+  data.fx.forEach((f, i) => {
+    const ci = i < rowsLeft ? 0 : 1, ri = ci ? i - rowsLeft : i;
+    const x = P + ci * (colW + colGap), y = top + ri * (blockH + blockGap);
+    ctx.fillStyle = RPT.panel; rptRound(ctx, x, y, colW, blockH, 6); ctx.fill();
+    ctx.fillStyle = RPT.white; ctx.font = rptFont(12, 'mono');
+    ctx.fillText(`${rptDay(f.kickoff).toUpperCase()} · ${rptTime(f.kickoff)}`, x + 16, y + 20);
+    f.sides.forEach((s, k) => {
+      const ry = y + 30 + k * 50;
+      rptDot(ctx, x + 24, ry + 25, 7, s.short);
+      ctx.fillStyle = RPT.white; ctx.font = rptFont(26, 'sans', 600); ctx.fillText(s.short, x + 44, ry + 34);
+      cell(x + colW - 210, ry, 96, s.goals.toFixed(2), s.goals >= RPT_HI.goals, RPT.teal);
+      cell(x + colW - 106, ry, 96, Math.round(s.cs) + '%', s.cs >= RPT_HI.cs, RPT.gold);
+    });
+  });
+  rptPlayerTable(ctx, rightX, top, rightW, rowH, t('diffTitle')(DIFF_OWN), diff, 'goal', RPT.gold, 'inv');
+  rptFooter(ctx, H, t('reportFoot'));
+  return cv;
+}
+
+function drawScorers(gw, data){
+  const P = 56, gap = 44, top = 214, rowH = 38;
+  const w = (RPT.w - 2 * P - gap) / 2;
+  const list = key => data.players
+    ? data.players.filter(p => p[key] != null).sort((a, b) => b[key] - a[key]).slice(0, TOP_ROWS)
+    : null;
+  const H = top + TOP_ROWS * rowH + 90;
+  const { cv, ctx } = rptCanvas(H);
+  rptHeader(ctx, t('scorersHeading'), gw, t('scorersSub')(data.latest ? `${rptDay(data.latest)} ${rptTime(data.latest)}` : '—'));
+  rptPlayerTable(ctx, P, top, w, rowH, t('listGoal'), list('goal'), 'goal', RPT.teal);
+  rptPlayerTable(ctx, P + w + gap, top, w, rowH, t('listInv'), list('inv'), 'inv', RPT.gold);
+  rptFooter(ctx, H, t('scorersFoot'));
+  return cv;
+}
+
+/* Share image uses the phone's share sheet (WhatsApp, X, Photos…) where the
+ * browser can share files; elsewhere that button is hidden and Download
+ * saves the PNG. */
+function addReportSection(id, title, alt, cv, name){
+  const sec = document.createElement('section');
+  sec.className = 'report'; sec.id = id;
+  sec.innerHTML = `
+    <div class="report-head">
+      <span class="report-title">${title}</span>
+      <span class="report-btns">
+        <button class="report-btn" type="button" data-share>${t('reportShare')}</button>
+        <a class="report-btn" data-download download="${name}">${t('reportDownload')}</a>
+      </span>
+    </div>
+    <img alt="${alt}">`;
+  document.getElementById('content').appendChild(sec);
+  const url = cv.toDataURL('image/png');
+  sec.querySelector('img').src = url;
+  sec.querySelector('[data-download]').href = url;
+  const share = sec.querySelector('[data-share]');
+  cv.toBlob(blob => {
+    const file = blob && new File([blob], name, { type: 'image/png' });
+    if (!(file && navigator.canShare && navigator.canShare({ files: [file] }))){ share.remove(); return; }
+    share.addEventListener('click', async () => {
+      try { await navigator.share({ files: [file], title: alt, text: location.origin + location.pathname }); }
+      catch(e){ /* share sheet closed */ }
+    });
+  }, 'image/png');
+}
+async function renderReport(gw, cards){
+  ['report', 'report-scorers'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+  const data = reportData(cards);
+  if (!data.fx.length) return;
+  try { await document.fonts.ready; } catch(e){}
+  addReportSection('report', t('reportTitle'), `${t('reportHeading')} GW${gw}`,
+    drawGoalsCs(gw, data), `fplrock-gw${gw}-goals-cs.png`);
+  if (data.players && data.players.length){
+    addReportSection('report-scorers', t('scorersTitle'), `${t('scorersHeading')} GW${gw}`,
+      drawScorers(gw, data), `fplrock-gw${gw}-top-scorers.png`);
+  }
+}
+
 
 function gwUrl(gw, season){ return `?gw=${gw}&season=${encodeURIComponent(season)}`; }
 
