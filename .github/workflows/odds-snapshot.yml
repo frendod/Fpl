@@ -1,4 +1,4 @@
-# .github/workflows/odds-snapshot.yml — odds-2026-12-15a
+# .github/workflows/odds-snapshot.yml — odds-2026-12-15b
 #
 # Captures pre-deadline betting odds into history/odds/, twice per gameweek.
 #
@@ -43,6 +43,10 @@ on:
         description: 'Capture now, ignoring the clock (claims an open band whose capture is missing, e.g. late; otherwise saved as gw-N-adhoc.json)'
         type: boolean
         default: false
+      pm_only:
+        description: 'Polymarket + Kalshi only: skip the bookmaker step (no Odds API credit) and capture the next gameweek now as gw-N-pmtest.json'
+        type: boolean
+        default: false
 
 # Shared with fpl-snapshot.yml. Both jobs commit to the same repo; without a
 # shared group they can push over each other.
@@ -66,6 +70,7 @@ jobs:
       # No window flag: the script reads the clock and picks early, late, or
       # neither. Neither is the usual answer.
       - name: Capture pre-deadline odds
+        if: ${{ !inputs.pm_only }}
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         # Scheduled runs: inputs.any is empty, so no flag. Manual run with the
@@ -77,9 +82,16 @@ jobs:
       # bands. Runs even if the odds step failed part-way, and a failure here
       # never stops the commit below.
       - name: Capture Polymarket + Kalshi (mirror)
-        if: success() || failure()
+        if: ${{ (success() || failure()) && !inputs.pm_only }}
         continue-on-error: true
         run: node pm-snapshot.mjs mirror
+
+      # Manual test of the exchange capture alone. Writes its own pmtest file,
+      # so it can never overwrite a scheduled pm/ capture or unpair one.
+      - name: Capture Polymarket + Kalshi now (pm_only)
+        if: ${{ inputs.pm_only }}
+        continue-on-error: true
+        run: node pm-snapshot.mjs now --tag pmtest --force
 
       - name: Commit any new snapshots
         if: success() || failure()
