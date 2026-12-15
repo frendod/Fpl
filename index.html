@@ -680,6 +680,8 @@ svg.shirt{display:inline-block;vertical-align:middle;flex:0 0 auto}
 .dv.ok{color:var(--good)}
 .dv.warn{color:var(--prior-text)}
 .dv.off{color:var(--bad)}
+.ds-diag{margin:0 0 14px;border:1px solid var(--line);border-radius:8px}
+.ds-diag .drow{padding:9px 14px}
 
 /* ─── STATES ───────────────────────────────────────────── */
 .note{padding:6px 10px;border-radius:2px;font-size:11px;line-height:1.4;margin-bottom:8px}
@@ -1955,7 +1957,7 @@ tbody tr.dead td:first-child{padding-left:26px}
   <!-- TABS -->
   <!-- Menu items come from nav.js — it must load here, before the main script binds .tab clicks. -->
   <nav class="tabs" role="tablist" id="tabs" data-page="index" hidden></nav>
-  <script src="nav.js?b=nav-2026-12-15c"></script>
+  <script src="nav.js?b=nav-2026-12-15d"></script>
   <!-- Club shirt icons (shirtSVG). Optional: if it fails to load, shirts are simply left out. -->
   <script src="shirts.js?b=shirts-2026-10-25c"></script>
   <!-- Transfer planner rules (FPLPlanner). Optional: if it fails to load, future gameweeks fall back to the current squad. -->
@@ -2082,11 +2084,6 @@ tbody tr.dead td:first-child{padding-left:26px}
 
   <div class="view" id="view-plan"><div id="planBody"></div></div>
 
-  <div class="view" id="view-diag">
-    <div class="panel"><div class="panel-head"><div class="panel-title" data-i18n="diagnostics">Diagnostics</div>
-      <div class="panel-meta" data-i18n="diagMeta">What the engine actually found</div></div>
-      <div class="diag" id="diagBody"></div></div>
-  </div>
 
   <!-- DATA SOURCE (collapsed; auto-loads on open) -->
   <details class="datasource" id="dataSource">
@@ -2095,6 +2092,8 @@ tbody tr.dead td:first-child{padding-left:26px}
       <span class="datasource-hint" id="dataSourceHint"></span>
     </summary>
     <div class="datasource-body">
+      <!-- What used to be the Diagnostics tab: the checks still worth having -->
+      <div class="diag ds-diag" id="diagBody"></div>
       <div class="controls">
         <button class="btn" id="runBtn">Load data</button>
         <button class="btn ghost" id="pasteBtn">Paste data instead</button>
@@ -2147,7 +2146,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15i';
+const APP_BUILD = 'app-2026-12-15j';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -2344,6 +2343,7 @@ const I18N={
     noBlankDbl:'No blanks or doubles exist in the fixture list yet — they only appear once cup ties force postponements. Until then Bench Boost and Free Hit windows are guesses off fixture difficulty alone, which is the weakest thing to plan a chip on. Wildcard and Triple Captain timings are more meaningful now.',
     bestRuns:'Best runs', bestRunsMeta:(a,b)=>'Mean ease over GW'+a+'\u2013'+b,
     // diagnostics rows
+    dXpEngine:'xP engine', dXpReady:'ready', dXpLoading:'loading\u2026', dXpBackup:'backup: FPL-based estimate',
     dSeasonState:'Season state', dGwPlayed:'Gameweeks played', dNextGw:'Next gameweek',
     dLiveWeight:'Live weight', dScored:'Players scored',
     dFixturesKnown:'Fixtures known',
@@ -2673,6 +2673,7 @@ const I18N={
     wcWhy:gain=>'Las próximas cinco jornadas mejoran más desde aquí'+(gain>0?' — la facilidad sube '+gain.toFixed(1)+' frente a las dos anteriores':', aunque la ganancia es marginal')+'.',
     noBlankDbl:'Aún no hay jornadas sin partido ni dobles en el calendario — solo aparecen cuando los partidos de copa fuerzan aplazamientos. Hasta entonces, las ventanas de Bench Boost y Free Hit son conjeturas basadas solo en la dificultad, lo más débil sobre lo que planificar un comodín. Los tiempos de Comodín y Triple Capitán son más fiables ahora.',
     bestRuns:'Mejores rachas', bestRunsMeta:(a,b)=>'Facilidad media en J'+a+'\u2013'+b,
+    dXpEngine:'Motor xP', dXpReady:'listo', dXpLoading:'cargando\u2026', dXpBackup:'respaldo: estimaci\u00f3n basada en FPL',
     dSeasonState:'Estado de temporada', dGwPlayed:'Jornadas jugadas', dNextGw:'Próxima jornada',
     dLiveWeight:'Peso actual', dScored:'Jugadores puntuados',
     dFixturesKnown:'Partidos conocidos',
@@ -8361,14 +8362,19 @@ function renderHistoryInner(d, understat, upcomingFixtures){
 function renderDiag(){
   const row=(k,v,cls)=>'<div class="drow"><span class="dk">'+k+'</span><span class="dv '+(cls||'')+'">'+v+'</span></div>';
   const ofN=t('ofN');
-  $('diagBody').innerHTML=
-     row(t('dSeasonState'),state.mode)
-    +row(t('dGwPlayed'),state.gwPlayed)
-    +row(t('dNextGw'),state.nextGW)
-    +row(t('dLiveWeight'),Math.round(state.liveWeight*100)+'%')
-    +row(t('dScored'),diag.pool||0)
+  const box=$('diagBody'); if(!box||typeof state==='undefined'||!state)return;
+  // xP engine: ready, still loading, or fallen back to the FPL-based estimate
+  const st=typeof XPD!=='undefined'?XPD.status:'idle';
+  const eng=st==='ready'?[t('dXpReady')+(typeof XPE!=='undefined'&&XPE.STAMP?' \u00b7 '+XPE.STAMP:''),'ok']
+    :st==='unavailable'?[t('dXpBackup')+(XPD.err?' ('+XPD.err+')':''),'off']
+    :[t('dXpLoading'),'warn'];
+  box.innerHTML=
+     row(t('dNextGw'),esc(String(state.nextGW)))
+    +row(t('dXpEngine'),esc(eng[0]),eng[1])
     +row(t('dFixturesKnown'),(diag.fdrKnown||0)+ofN+(diag.pool||0),diag.fdrKnown?'ok':'off');
 }
+// The panel is folded; refresh its lines when it is opened.
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='dataSource'&&e.target.open){try{renderDiag()}catch(err){}}},true);
 
 function renderAll(){ paintState(); renderWeights(); renderPicks(); renderXI(); applyFilters(); renderPlan(); renderDiag(); }
 
