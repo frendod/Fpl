@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* odds-page-2026-12-14a — companion to index.html, same token system */
+/* odds-page-2026-12-15a — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -182,6 +182,20 @@ h1 em{font-style:italic;color:var(--accent-text)}
 }
 .problabels b{color:var(--paper);font-weight:600}
 
+/* Exchanges (odds-page-2026-12-15a): Polymarket + Kalshi 1X2 beside Unibet's,
+   from history/odds/<season>/pm/, the file paired with this card's capture. */
+.exch{
+  margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--paper);
+  display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:baseline;
+}
+.exch .x-h{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--paper)}
+.exch .x-n{font-size:10.5px;color:var(--paper)}
+.exch .x-d{text-align:right;color:var(--paper)}
+.exch .x-gap{color:var(--accent-text);font-weight:600}
+.exch .x-foot{grid-column:1/-1;font-size:10px;color:var(--paper)}
+.pm-score{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--paper);margin:-6px 0 12px}
+
 /* Price timeline: 1X2 at each capture point, change vs the row above. */
 .sec-label{
   font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:var(--dim);
@@ -248,7 +262,8 @@ footer a{color:var(--dim)}
     agrees with the bar above it. xG and clean-sheet figures are derived from the
     whole correct-score distribution and are the numbers worth acting on — a single
     scoreline rarely clears 11%, so treat it as a flavour, not a forecast. All from
-    one book (Unibet). Each card uses its latest capture: 70
+    one book (Unibet), except the Exchanges box: Polymarket and Kalshi 1X2 captured at the
+    same moment, shown as the gap to Unibet. Each card uses its latest capture: 70
     minutes before kickoff once lineups are out, otherwise the deadline price. Team news
     is inferred from how goalscorer odds moved between those two captures, not from an
     official lineup feed. Not betting advice.
@@ -257,7 +272,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-14a';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-15a';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -301,6 +316,11 @@ const I18N = {
     xgLabel: 'xG',
     cleanSheetLabel: 'clean sheet',
     noOddsForFixture: 'No odds captured for this fixture',
+    exchTitle: 'Exchanges',
+    exchCols: 'H · D · A',
+    exchVs: 'vs Unibet',
+    exchFoot: (lo, hi) => `margin ${lo === hi ? lo : lo + '–' + hi}% · gold = ${EXCH_GAP}+ pts off Unibet`,
+    pmScore: (score, p, b, a) => `Polymarket ${score}: ${p}% (bid ${b} / ask ${a})`,
     resultExact: 'exact',
     resultRight: 'right result',
     resultWrong: 'missed',
@@ -313,7 +333,8 @@ const I18N = {
     agrees with the bar above it. xG and clean-sheet figures are derived from the
     whole correct-score distribution and are the numbers worth acting on — a single
     scoreline rarely clears 11%, so treat it as a flavour, not a forecast. All from
-    one book (Unibet). Each card uses its latest capture: 70
+    one book (Unibet), except the Exchanges box: Polymarket and Kalshi 1X2 captured at the
+    same moment, shown as the gap to Unibet. Each card uses its latest capture: 70
     minutes before kickoff once lineups are out, otherwise the deadline price. Team news
     is inferred from how goalscorer odds moved between those two captures, not from an
     official lineup feed. Not betting advice.`,
@@ -357,6 +378,11 @@ const I18N = {
     xgLabel: 'xG',
     cleanSheetLabel: 'portería a cero',
     noOddsForFixture: 'No hay cuotas capturadas para este partido',
+    exchTitle: 'Mercados',
+    exchCols: 'L · E · V',
+    exchVs: 'vs Unibet',
+    exchFoot: (lo, hi) => `margen ${lo === hi ? lo : lo + '–' + hi}% · dorado = ${EXCH_GAP}+ pts vs Unibet`,
+    pmScore: (score, p, b, a) => `Polymarket ${score}: ${p}% (compra ${b} / venta ${a})`,
     resultExact: 'exacto',
     resultRight: 'resultado correcto',
     resultWrong: 'fallado',
@@ -369,7 +395,8 @@ const I18N = {
     que siempre coincide con la barra de arriba. Las cifras de xG y portería a cero se derivan de
     toda la distribución de resultados exactos y son las cifras que realmente importan — un
     marcador exacto rara vez supera el 11%, así que trátalo como una pista, no como una predicción.
-    Todo proviene de una casa de apuestas (Unibet). Cada tarjeta usa su
+    Todo proviene de una casa de apuestas (Unibet), salvo el recuadro Mercados: el 1X2 de
+    Polymarket y Kalshi capturado en el mismo momento, mostrado como diferencia con Unibet. Cada tarjeta usa su
     captura más reciente: 70 minutos antes del inicio cuando ya hay alineaciones, si no la del
     cierre. Las noticias de equipo se deducen de cómo cambiaron las cuotas de goleador entre esas
     dos capturas, no de un feed oficial de alineaciones. No es un consejo de apuestas.`,
@@ -517,8 +544,8 @@ const PRE_POINTS = ['preview', 'early', 'evening', 'late', 'adhoc', 'deadline'];
 // Latest first: the card headline uses the first of these that has the fixture.
 const PRIMARY_ORDER = ['kickoff', 'deadline', 'late', 'evening', 'adhoc', 'early', 'preview'];
 
-async function fetchOddsFile(season, gw, point){
-  const url = `${REPO_RAW}/${season}/pre/gw-${gw}-${point}.json`;
+async function fetchOddsFile(season, gw, point, dir = 'pre'){
+  const url = `${REPO_RAW}/${season}/${dir}/gw-${gw}-${point}.json`;
   try { return await getJSON(url); } catch(e){ return null; }
 }
 // Same naming as odds-snapshot.mjs koTag(): kickoff in UTC, minute precision.
@@ -527,7 +554,11 @@ function koTag(iso){
 }
 async function fetchOdds(season, gw, kickoffHints){
   const files = {};
-  await Promise.all(PRE_POINTS.map(async p => { files[p] = await fetchOddsFile(season, gw, p); }));
+  const pmFiles = {};
+  await Promise.all(PRE_POINTS.flatMap(p => [
+    (async () => { files[p] = await fetchOddsFile(season, gw, p); })(),
+    (async () => { pmFiles[p] = await fetchOddsFile(season, gw, p, 'pm'); })(),
+  ]));
   if (!PRE_POINTS.some(p => files[p])) return null;
 
   // Kickoff slots come from FPL's own fixture list when we have it, plus every
@@ -535,16 +566,21 @@ async function fetchOdds(season, gw, kickoffHints){
   const kos = new Set(kickoffHints || []);
   PRE_POINTS.forEach(p => ((files[p] && files[p].mapping) || []).forEach(m => { if (m.kickoff) kos.add(m.kickoff); }));
   const koByFixture = {};
+  const pmKoByFixture = {};
   let koFiles = 0;
   await Promise.all([...kos].map(async iso => {
-    const f = await fetchOddsFile(season, gw, 'ko-' + koTag(iso));
+    const [f, pf] = await Promise.all([
+      fetchOddsFile(season, gw, 'ko-' + koTag(iso)),
+      fetchOddsFile(season, gw, 'ko-' + koTag(iso), 'pm'),
+    ]);
+    if (pf) (pf.matches || []).forEach(m => { pmKoByFixture[m.fplFixture] = pf; });
     if (!f) return;
     koFiles++;
     (f.mapping || []).forEach(m => { koByFixture[m.fplFixture] = f; });
   }));
   const slots = new Set(kickoffHints && kickoffHints.length ? kickoffHints
     : [...kos]).size;
-  return { files, koByFixture, koFiles, koSlots: slots };
+  return { files, koByFixture, pmFiles, pmKoByFixture, koFiles, koSlots: slots };
 }
 
 function bestBook(ev){
@@ -804,6 +840,63 @@ function teamNews(evBefore, evAfter, teamIds){
 function fmtPrice(v){ return v.toFixed(2); }
 
 /* ── CARD PIECES ──────────────────────────────────────── */
+/* Exchanges box. The pm/ file is matched to the card's own capture by name,
+ * so both sides were priced at the same moment; if that one is missing the
+ * latest pm/ file with this fixture stands in and its point is named in the
+ * header. Polymarket's `fair` is the three mids normalised to 1 — the exchange
+ * equivalent of the devig used for the bar. */
+const EXCH_GAP = 3;
+function pmFor(fixtureId, data, point){
+  const fileAt = p => p === 'kickoff' ? (data.pmKoByFixture || {})[fixtureId] : (data.pmFiles || {})[p];
+  const order = [point, ...PRIMARY_ORDER.filter(p => p !== point)];
+  for (const p of order){
+    const f = fileAt(p);
+    const m = f && (f.matches || []).find(x => x.fplFixture === fixtureId);
+    if (m) return { m, file: f, point: p };
+  }
+  return null;
+}
+function exchHtml(pm, row, cardPoint){
+  if (!pm || !row.probs) return '';
+  const u = [row.probs.h, row.probs.d, row.probs.a].map(Math.round);
+  const lines = [], asks = [];
+  [['polymarket', 'Polymarket'], ['kalshi', 'Kalshi']].forEach(([k, name]) => {
+    const x = pm.m[k];
+    const f = x && x.matched && x.summary && x.summary.fair;
+    if (!f) return;
+    const v = [f.home, f.draw, f.away].map(z => Math.round(z * 100));
+    const d = v.map((z, i) => {
+      const g = z - u[i];
+      const txt = g > 0 ? '+' + g : (g < 0 ? '−' + Math.abs(g) : '0');
+      return Math.abs(g) >= EXCH_GAP ? `<span class="x-gap">${txt}</span>` : txt;
+    });
+    if (x.summary.sumAsk != null) asks.push(Math.round((x.summary.sumAsk - 1) * 100));
+    lines.push(`<span class="x-n">${name}</span><span>${v.join(' · ')}</span><span class="x-d">${d.join(' · ')}</span>`);
+  });
+  if (!lines.length) return '';
+  const when = pm.point !== cardPoint ? ` · ${t('pointShort')[pm.point] || pm.point}` : '';
+  const foot = asks.length ? `<span class="x-foot">${t('exchFoot')(Math.min(...asks), Math.max(...asks))}</span>` : '';
+  return `<div class="exch"><span class="x-h">${t('exchTitle')}${when}</span><span class="x-h">${t('exchCols')}</span><span class="x-h x-d">${t('exchVs')}</span>${lines.join('')}${foot}</div>`;
+}
+/* Polymarket's price for the card's headline score, only where that line has
+ * both a bid and an ask: most exact-score lines are ask-only, and for those
+ * Polymarket's displayed price is half the ask, which is not a price. */
+function pmScoreHtml(pm, row){
+  if (!pm || !row.score || row.actual) return '';
+  const x = pm.m.polymarket;
+  const es = x && x.extras && x.extras['Exact Score'];
+  const cols = pm.file.extrasCols;
+  if (!es || !cols) return '';
+  const ix = n => cols.indexOf(n);
+  const [h, a] = row.score.split('-');
+  const re = new RegExp(`\\s${h} - ${a}\\s`);
+  const r = (es.rows || []).find(r => re.test(' ' + r[ix('label')] + ' '));
+  if (!r || r[ix('bid')] == null || r[ix('ask')] == null) return '';
+  const pc = v => Math.round(v * 100);
+  const mid = (r[ix('bid')] + r[ix('ask')]) / 2;
+  return `<div class="pm-score">${t('pmScore')(row.score, pc(mid), pc(r[ix('bid')]), pc(r[ix('ask')]))}</div>`;
+}
+
 function timelineHtml(rows, hShort, aShort){
   // rows: [{label, row?, pending?}] in time order
   const real = rows.filter(r => r.row && r.row.probs);
@@ -917,7 +1010,8 @@ function buildCard(fixtureId, data, scoreMap, deadlineIso){
     news = { wait: t('newsWait')(hm(lineups), hm(by)) };
   }
 
-  return { row, point, note, tl, news };
+  const pm = pmFor(fixtureId, data, point);
+  return { row, point, note, tl, news, pm };
 }
 
 function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
@@ -947,7 +1041,7 @@ function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
     dayEl.textContent = day;
     content.appendChild(dayEl);
 
-    rowsByDay[day].forEach(({row, note, point, tl, news}) => {
+    rowsByDay[day].forEach(({row, note, point, tl, news, pm}) => {
       const hShort = shortOf(row.home), aShort = shortOf(row.away);
       const card = document.createElement('div');
       card.className = 'card';
@@ -984,8 +1078,10 @@ function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
             <span class="result-tag ${row.exact ? 'exact' : (row.outcomeHit ? 'outcome' : 'wrong')}">${row.exact ? t('resultExact') : (row.outcomeHit ? t('resultRight') : t('resultWrong'))}</span>
           ` : `<span class="score-alt">${row.scoreP != null ? row.scoreP.toFixed(0) + '%' : ''}${row.alts && row.alts.length ? ` · ${t('thenWord')} ${row.alts.join(', ')}` : ''}</span>`}
         </div>
-        ${!row.actual && row.conditioned ? `<div class="modal-note">${t('modalNote')(row.modal, row.modalP != null ? row.modalP.toFixed(0) : null)}</div>` : ''}` : ''}
+        ${!row.actual && row.conditioned ? `<div class="modal-note">${t('modalNote')(row.modal, row.modalP != null ? row.modalP.toFixed(0) : null)}</div>` : ''}
+        ${pmScoreHtml(pm, row)}` : ''}
         ${probHtml}
+        ${exchHtml(pm, row, point)}
         ${row.derived ? `
         <div class="derived">
           <div class="d-col">
