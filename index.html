@@ -1893,6 +1893,70 @@ tbody tr.dead td:first-child{padding-left:26px}
 }
 /* Arial is wider than Plex Mono: tighter fixture chips so 'BOU A' fits a card */
 .pcard .fixbox{font-size:clamp(5.5px,10.5cqw,13px);letter-spacing:-.05em}
+
+/* ─── MY TEAM HOME: entry card, teaser, skeleton, sync chip (app-2026-12-16a) ─── */
+.mt-hero{padding:20px;display:flex;flex-direction:column;gap:16px}
+.mt-hero-title{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:21px;font-weight:700;line-height:1.2;color:var(--paper)}
+.mt-hero-sub{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--dim)}
+.mt-idfield{display:flex;flex-direction:column;gap:7px}
+.mt-idlabel{font-size:12px;font-weight:700;color:var(--paper);font-family:Arial,Helvetica,sans-serif}
+.mt-idrow{display:flex;gap:8px}
+.mt-idrow input{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 14px;border-radius:6px;
+  background:var(--ink);color:var(--paper);border:1px solid var(--line2);font-size:16px;font-family:Arial,Helvetica,sans-serif}
+.mt-idrow input:focus{outline:none;border-color:var(--accent)}
+.mt-idrow .btn{height:48px;border-radius:6px;padding:0 18px;flex:none}
+.mt-idhint{font-size:12px;line-height:1.45;color:var(--dim)}
+.mt-idurl{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.mt-idurl b{color:var(--accent-text)}
+.mt-idstatus{font-size:12px;color:var(--dim);word-break:break-word}
+.mt-idstatus:empty{display:none}
+.mt-forget{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--accent-text);
+  font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit}
+.mt-teaser{border-top:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.mt-teaser-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-family:Arial,Helvetica,sans-serif}
+.mt-tcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.mt-tcard.dl{flex-direction:row;justify-content:space-between;align-items:center;border-color:var(--accent)}
+.mt-tcard.dl span{font-size:13px;font-weight:700;color:var(--accent-text)}
+.mt-tcard.dl b{font-size:19px;color:var(--paper);font-variant-numeric:tabular-nums}
+.mt-tcard-t{font-size:13px;font-weight:700;color:var(--paper);display:flex;justify-content:space-between;gap:8px}
+.mt-tcard-t a{font-weight:600;color:var(--accent-text);text-decoration:none;font-size:12px}
+.mt-cap{display:flex;align-items:center;gap:9px;cursor:pointer}
+.mt-cap .n{width:16px;font-size:12px;font-weight:700;color:var(--dim)}
+.mt-cap .nm{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-cap .nm small{font-weight:400;font-size:12px;color:var(--dim)}
+.mt-cap .x{font-size:14px;font-weight:800;color:var(--accent-text)}
+.mt-run{display:flex;align-items:center;gap:8px}
+.mt-run .c{width:36px;font-size:12px;font-weight:700;color:var(--paper)}
+.mt-run .f{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.mt-run .f span{height:22px;border-radius:3px;font-size:10px;font-weight:700;color:#10151c;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.mt-run .f span.d1,.mt-run .f span.d2{background:#7fd8a0}
+.mt-run .f span.d3{background:#dcdcdc}
+.mt-run .f span.d4,.mt-run .f span.d5{background:#f29aa8}
+.mt-run .f span.blank{background:transparent;border:1px dashed var(--line2);color:var(--paper)}
+.mt-sync{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 8px;font-size:12px;color:var(--dim)}
+.mt-sync button{background:none;border:1px solid var(--line2);border-radius:4px;color:var(--paper);font-size:12px;padding:4px 10px;cursor:pointer;font-family:inherit}
+.mt-spin{width:11px;height:11px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:mtspin .9s linear infinite;flex:none}
+@keyframes mtspin{to{transform:rotate(360deg)}}
+/* A saved squad is a picture of last visit, not the live app: no taps until the real one lands. */
+#teamDisplay.mt-stale #teamBody,#teamDisplay.mt-stale #gwPrev,#teamDisplay.mt-stale #gwNext{pointer-events:none}
+#teamDisplay.mt-skel-on .mt2-gwbar{display:none}
+.mt-skel{border-radius:10px;background:linear-gradient(#173524,#122a1d);border:1px solid #22432f;padding:22px 6px 18px;display:flex;flex-direction:column;gap:20px}
+.mt-skel-row{display:flex;justify-content:space-evenly}
+.mt-skel-p{width:64px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mt-skel-p i{display:block;height:11px;width:52px;border-radius:5px;background:#24443a}
+.mt-skel-p i+i{height:8px;width:24px}
+.mt-skel-p svg path{fill:#2a4a37}
+.mt-skel-p svg,.mt-skel-p i{animation:mtpulse 1.4s ease-in-out infinite}
+@keyframes mtpulse{50%{opacity:.5}}
+.mt-steps{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.mt-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+.mt-step .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);flex:none;box-sizing:border-box}
+.mt-step.done .dot{background:var(--good);border-color:var(--good)}
+.mt-step.on{color:var(--paper);font-weight:700}
+.mt-step.on .dot{border-color:var(--line2);border-top-color:var(--accent);animation:mtspin .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.mt-spin,.mt-step.on .dot,.mt-skel-p svg,.mt-skel-p i{animation:none}}
+.data-status-icon:empty{display:none}
 </style>
 </head>
 <body>
@@ -1935,7 +1999,7 @@ tbody tr.dead td:first-child{padding-left:26px}
         <div class="data-status" id="dataStatusToggle" title="Click to expand">
           <div class="data-status-top">
             <div class="data-status-label" id="i18n-dataStatus">Not loaded</div>
-            <div class="data-status-icon" id="dataStatusIcon">·</div>
+            <div class="data-status-icon" id="dataStatusIcon"></div>
           </div>
           <div class="data-status-message" id="dataStatusMessage"></div>
         </div>
@@ -1970,13 +2034,27 @@ tbody tr.dead td:first-child{padding-left:26px}
       <div class="panel-head" hidden>
         <div class="panel-meta" id="teamMeta"></div>
       </div>
-      <div class="team-input-section" id="teamInput">
-        <div style="padding:18px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <input type="number" id="fplId" placeholder="Enter FPL ID" aria-label="FPL ID" style="flex:1;min-width:150px">
-          <button class="btn" id="loadTeamBtn" data-i18n="mtLoadTeam">Load team</button>
-          <button class="btn" id="clearFplBtn" style="background:rgba(255,100,100,.2);border-color:var(--fire);color:var(--fire);" data-i18n="mtClear">Clear</button>
-          <span id="teamLoadStatus" style="font-size:12px;color:var(--dim);flex-basis:100%;word-break:break-word"></span>
+      <!-- Entry card (app-2026-12-16a): the first-visit home page. One gold
+           action; the old red Clear button is now a small "forget" link that
+           only shows when an ID is saved. The teaser below needs no ID. -->
+      <div id="teamInput">
+        <div class="mt-hero">
+          <div>
+            <h2 class="mt-hero-title" data-i18n="mtHeroTitle">See your team through the model</h2>
+            <p class="mt-hero-sub" data-i18n="mtHeroSub">xP for every player, a captain pick and the best transfers for your squad.</p>
+          </div>
+          <div class="mt-idfield">
+            <label for="fplId" class="mt-idlabel" data-i18n="mtIdLabel">FPL Team ID</label>
+            <div class="mt-idrow">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="fplId" placeholder="e.g. 1234567" aria-label="FPL ID">
+              <button class="btn" id="loadTeamBtn" data-i18n="mtLoadTeam">Load team</button>
+            </div>
+            <div class="mt-idhint"><span data-i18n="mtIdHint">It's the number in your Points page link:</span> <span class="mt-idurl">…/entry/<b>1234567</b>/event/…</span></div>
+            <span id="teamLoadStatus" class="mt-idstatus"></span>
+            <button type="button" class="mt-forget" id="clearFplBtn" data-i18n="mtForgetId" hidden>Forget saved ID</button>
+          </div>
         </div>
+        <div id="mtTeaser" class="mt-teaser" hidden></div>
       </div>
       <div id="teamDisplay" hidden>
         <div class="mt2-gwbar team-controls">
@@ -1996,6 +2074,9 @@ tbody tr.dead td:first-child{padding-left:26px}
         </div>
         <!-- gwStatus carries only transient loading/error text -->
         <div id="gwStatus" class="mt2-status"></div>
+        <!-- Shown while a saved squad or the skeleton is on screen and the
+             real load is still running (mtSync). -->
+        <div id="mtSync" class="mt-sync" role="status" aria-live="polite" hidden></div>
         <div id="teamBody"></div>
       </div>
     </div>
@@ -2146,7 +2227,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-15m';
+const APP_BUILD = 'app-2026-12-16a';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -2386,6 +2467,12 @@ const I18N={
     histClose:'Close', histNote:'FPL points history plus multi-season xG-by-opponent',
     priceMove:'price',
     mtEnterId:'Enter FPL ID', mtLoadTeam:'Load team', mtClear:'Clear', mtIdCleared:'ID cleared',
+    mtHeroTitle:'See your team through the model', mtHeroSub:'xP for every player, a captain pick and the best transfers for your squad.',
+    mtIdLabel:'FPL Team ID', mtIdHint:'It\u2019s the number in your Points page link:', mtForgetId:'Forget saved ID',
+    mtThisGw:'This gameweek', mtDlLbl:g=>'GW'+g+' deadline', mtTopCaps:'Model\u2019s top captains', mtFxRuns:n=>'Easiest fixtures \u00b7 next '+n,
+    mtFxMore:'Fixture targets \u2192', mtSyncShown:c=>'Saved '+c+' \u00b7 updating\u2026', mtSyncLoading:'Loading your team\u2026',
+    mtSyncFail:'Couldn\u2019t refresh \u2014 showing your last saved team', mtRetry:'Retry',
+    mtStepData:'Player data', mtStepSquad:'Your squad', mtStepModel:'Running xP model',
     mtNeedId:'\u2717 Please enter an FPL ID', mtLoading:'Loading\u2026', mtGameweek:'Gameweek:',
     mtPrev:'\u2190 Prev', mtNext:'Next \u2192', mtSelectGw:'Select gameweek',
     mtLoadingGw:gw=>'Loading GW '+gw+'\u2026', mtGwUnavail:gw=>'GW '+gw+' unavailable',
@@ -2715,6 +2802,12 @@ const I18N={
     histClose:'Cerrar', histNote:'Historial de puntos FPL más xG por rival multitemporada',
     priceMove:'precio',
     mtEnterId:'Introduce tu ID de FPL', mtLoadTeam:'Cargar equipo', mtClear:'Borrar', mtIdCleared:'ID borrado',
+    mtHeroTitle:'Mira tu equipo a trav\u00e9s del modelo', mtHeroSub:'xP de cada jugador, capit\u00e1n recomendado y los mejores fichajes para tu plantilla.',
+    mtIdLabel:'ID de equipo FPL', mtIdHint:'Es el n\u00famero del enlace de tu p\u00e1gina de Puntos:', mtForgetId:'Olvidar ID guardado',
+    mtThisGw:'Esta jornada', mtDlLbl:g=>'Cierre J'+g, mtTopCaps:'Mejores capitanes del modelo', mtFxRuns:n=>'Calendario m\u00e1s f\u00e1cil \u00b7 pr\u00f3ximas '+n,
+    mtFxMore:'Objetivos por calendario \u2192', mtSyncShown:c=>'Guardado '+c+' \u00b7 actualizando\u2026', mtSyncLoading:'Cargando tu equipo\u2026',
+    mtSyncFail:'No se pudo actualizar \u2014 se muestra tu \u00faltimo equipo guardado', mtRetry:'Reintentar',
+    mtStepData:'Datos de jugadores', mtStepSquad:'Tu plantilla', mtStepModel:'Calculando xP',
     mtNeedId:'\u2717 Introduce un ID de FPL', mtLoading:'Cargando\u2026', mtGameweek:'Jornada:',
     mtPrev:'\u2190 Anterior', mtNext:'Siguiente \u2192', mtSelectGw:'Elegir jornada',
     mtLoadingGw:gw=>'Cargando J'+gw+'\u2026', mtGwUnavail:gw=>'J'+gw+' no disponible',
@@ -3944,6 +4037,7 @@ async function loadUserTeam(fplId, bust){
     const rankByGw={};
     if(histRows)histRows.forEach(r=>{if(r.overall_rank)rankByGw[r.event]=r.overall_rank});
 
+    mtSkelStep(2);
     // Build team object
     userTeam={
       picks:picksData.picks,
@@ -3979,6 +4073,7 @@ async function loadUserTeam(fplId, bust){
     // precomputed xP is a week out, so rebuild rather than show two weeks.
     if(players.length&&xpAnchorBuilt!==null&&xpNextGW()!==xpAnchorBuilt){ build(); renderAll(); }
     renderUserTeam();
+    mtEndStale();
     
     // Hand the leagues off to the My Leagues tab. They arrive on the entry
     // response we already have, so opening that tab costs no extra request.
@@ -3995,6 +4090,7 @@ async function loadUserTeam(fplId, bust){
     console.error('Load error:',e.message);
     status.textContent='✗ '+e.message;
     status.style.color='var(--fire)';
+    mtStaleFailed();
   }
 }
 
@@ -8376,7 +8472,7 @@ function renderDiag(){
 // The panel is folded; refresh its lines when it is opened.
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='dataSource'&&e.target.open){try{renderDiag()}catch(err){}}},true);
 
-function renderAll(){ paintState(); renderWeights(); renderPicks(); renderXI(); applyFilters(); renderPlan(); renderDiag(); }
+function renderAll(){ paintState(); renderWeights(); renderPicks(); renderXI(); applyFilters(); renderPlan(); renderDiag(); mtAfterRender(); }
 
 /* ══ SEASON PLAN ═══════════════════════════════════════
    Chips come in two sets. The first expires at the Gameweek 19
@@ -8644,7 +8740,8 @@ function paintDataStatus(){
     icon.textContent='●';
     icon.classList.add('warn');
   }else if(dataStatusLevel==='loading'||dataStatusLevel==='idle'){
-    icon.textContent='·';
+    // Empty, not '·': the lone dot read as a stray mark beside the title.
+    icon.textContent='';
   }else{
     icon.textContent='✓';
     icon.classList.add('ok');
@@ -8786,6 +8883,7 @@ async function load(){
     const dsrc=$('dataSource'); if(dsrc){dsrc.hidden=false; dsrc.open=true;}
     $('pastePanel').hidden=false;
     btn.textContent=t('loadData'); btn.disabled=false;
+    mtStaleFailed();
     return;
   }
 
@@ -10120,6 +10218,193 @@ paintState();
   try{ console.log('%cFPL Model build: '+APP_BUILD,'color:#d9a441;font-weight:bold'); }catch(e){}
 })();
 
+/* ══ MY TEAM HOME: instant paint (app-2026-12-16a) ═════════════
+   The page opens on My Team. With an ID saved it should never flash the
+   empty form while the data loads:
+   · the squad drawn on the last visit is put back at once (a copy of
+     #teamBody kept in localStorage) under an "updating" chip, and is
+     replaced when loadUserTeam renders the real one;
+   · with no copy (first load on this device, or another language) a
+     skeleton pitch and a three-step progress list stand in;
+   · with no ID the entry card shows, with a teaser that needs no ID.
+   The copy is only a picture, so taps on it are off until the real squad
+   lands (#teamDisplay.mt-stale). Only the live gameweek is copied. */
+const MT_SNAP_KEY='fplRockTeamSnap';
+let mtStaleMode=null;          // null | 'snap' | 'skel'
+let mtSnapTimer=null, mtDlTimer=null;
+
+function mtSavedId(){ try{ return (localStorage.getItem('fplRockId')||'').trim(); }catch(e){ return ''; } }
+function mtPaintForget(){ const b=$('clearFplBtn'); if(b)b.hidden=!mtSavedId(); }
+function mtWhen(ts){
+  const d=new Date(ts), loc=LANG==='es'?'es-ES':'en-GB';
+  const time=d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===new Date().toDateString()?time
+    :d.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+' '+time;
+}
+function mtSync(kind,text){
+  const el=$('mtSync'); if(!el)return;
+  if(!kind){ el.hidden=true; el.innerHTML=''; return; }
+  el.hidden=false;
+  el.innerHTML=kind==='busy'
+    ?'<span class="mt-spin" aria-hidden="true"></span><span>'+esc(text)+'</span>'
+    :'<span>'+esc(text)+'</span><button type="button" id="mtRetryBtn">'+esc(t('mtRetry'))+'</button>';
+}
+const MT_SHIRT='<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3l4-1.5c.8 1.6 3.2 1.6 4 0L22 3l7 5-3 5-3-2v18H9V11l-3 2-3-5z"/></svg>';
+function mtSkeletonHTML(){
+  const row=n=>'<div class="mt-skel-row">'+Array.from({length:n},()=>'<div class="mt-skel-p">'+MT_SHIRT+'<i></i><i></i></div>').join('')+'</div>';
+  const steps=['mtStepData','mtStepSquad','mtStepModel'].map((k,i)=>
+    '<div class="mt-step" data-step="'+i+'"><span class="dot" aria-hidden="true"></span><span>'+esc(t(k))+'</span></div>').join('');
+  return '<div class="mt-skel" aria-hidden="true">'+row(1)+row(4)+row(4)+row(2)+'</div><div class="mt-steps">'+steps+'</div>';
+}
+function mtSkelStep(n){
+  if(mtStaleMode!=='skel')return;
+  document.querySelectorAll('#teamBody .mt-step').forEach(el=>{
+    const i=+el.dataset.step;
+    el.classList.toggle('done',i<n); el.classList.toggle('on',i===n);
+  });
+}
+function mtShowStale(){
+  const id=mtSavedId(); if(!id)return;
+  const box=$('fplId'); if(box)box.value=id;
+  let snap=null;
+  try{ snap=JSON.parse(localStorage.getItem(MT_SNAP_KEY)||'null'); }catch(e){ snap=null; }
+  const ok=!!(snap&&snap.v===1&&snap.id===id&&snap.lang===LANG&&typeof snap.html==='string'&&snap.html);
+  $('teamInput').hidden=true;
+  $('teamDisplay').hidden=false;
+  $('teamDisplay').classList.add('mt-stale');
+  if(ok){
+    mtStaleMode='snap';
+    $('teamBody').innerHTML=snap.html;
+    if(typeof snap.lbl==='string')$('mtGwLabel').innerHTML=snap.lbl;
+    if(typeof snap.sub==='string')$('mtGwSub').innerHTML=snap.sub;
+    mtSync('busy',t('mtSyncShown')(mtWhen(snap.at)));
+  }else{
+    mtStaleMode='skel';
+    $('teamDisplay').classList.add('mt-skel-on');
+    $('teamBody').innerHTML=mtSkeletonHTML();
+    mtSkelStep(0);
+    mtSync('busy',t('mtSyncLoading'));
+  }
+}
+/* The real squad has rendered: drop the chip and turn taps back on. */
+function mtEndStale(){
+  if(!mtStaleMode)return;
+  mtStaleMode=null;
+  $('teamDisplay').classList.remove('mt-stale','mt-skel-on');
+  mtSync(null);
+}
+/* The load failed. Over a saved squad, keep it and offer a retry; over the
+   skeleton there is nothing worth keeping, so go back to the entry card,
+   where loadUserTeam has already written the error. */
+function mtStaleFailed(){
+  if(mtStaleMode==='snap'){ mtSync('fail',t('mtSyncFail')); return; }
+  if(mtStaleMode==='skel'){
+    mtStaleMode=null;
+    $('teamDisplay').classList.remove('mt-stale','mt-skel-on');
+    mtSync(null);
+    $('teamBody').innerHTML='';
+    $('teamDisplay').hidden=true;
+    $('teamInput').hidden=false;
+    mtPaintForget();
+  }
+}
+function mtSnapSave(){
+  if(mtStaleMode)return;
+  try{
+    const u=userTeam;
+    if(!u||!u.picks||!u.entryId||u.isFuture||u.gw!==u.currentEvent)return;
+    if(u.rolled&&u.rolled.open)return;
+    if($('teamDisplay').hidden)return;
+    const html=$('teamBody').innerHTML;
+    if(!html||html.length>1500000)return;
+    localStorage.setItem(MT_SNAP_KEY,JSON.stringify({v:1,id:String(u.entryId),lang:LANG,at:Date.now(),
+      html:html,lbl:$('mtGwLabel').innerHTML,sub:$('mtGwSub').innerHTML}));
+  }catch(e){}
+}
+// Live points fill the cards in after the first render, so copy the squad a
+// moment after it stops changing rather than straight after renderUserTeam.
+try{
+  new MutationObserver(()=>{ clearTimeout(mtSnapTimer); mtSnapTimer=setTimeout(mtSnapSave,1200); })
+    .observe($('teamBody'),{childList:true,subtree:true,characterData:true});
+}catch(e){}
+
+function mtTickDeadline(){
+  const el=$('mtDlLeft'); if(!el)return;
+  const ms=(+el.dataset.dl)-Date.now();
+  if(!(ms>0)){ el.textContent='—'; return; }
+  const m=Math.floor(ms/60000), d=Math.floor(m/1440), h=Math.floor((m%1440)/60), mm=m%60;
+  el.textContent=(d?d+'d ':'')+(d||h?h+'h ':'')+mm+'m';
+}
+/* The no-ID home page: deadline, the model's top three captains (the same
+   pool and order as the Picks captain card) and the three clubs with the
+   easiest next five gameweeks on FPL's own difficulty. */
+function mtRenderTeaser(){
+  mtPaintForget();
+  const box=$('mtTeaser'); if(!box)return;
+  if(typeof players==='undefined'||!players.length||!bootstrap||!bootstrap.teams){ box.hidden=true; return; }
+  try{
+    const gw=state.nextGW||1;
+    const teams=bootstrap.teams;
+    const short=id=>((teams.find(x=>x.id===id)||{}).short_name||'?');
+    const legs=(tid,g)=>(fixtures||[]).filter(f=>f.event===g&&(f.team_h===tid||f.team_a===tid)).map(f=>{
+      const h=f.team_h===tid; return {o:short(h?f.team_a:f.team_h),h,d:Number(h?f.team_h_difficulty:f.team_a_difficulty)||3};
+    });
+    let html='<div class="mt-teaser-h">'+esc(t('mtThisGw'))+'</div>';
+    const ev=(bootstrap.events||[]).find(e=>e.id===gw);
+    if(ev&&ev.deadline_time)
+      html+='<div class="mt-tcard dl"><span>'+esc(t('mtDlLbl')(gw))+'</span><b id="mtDlLeft" data-dl="'+Date.parse(ev.deadline_time)+'"></b></div>';
+    const caps=players.filter(p=>p.status==='a'&&(p.xMinsNext||0)>=45).sort((a,b)=>(b.xp1||0)-(a.xp1||0)).slice(0,3);
+    if(caps.length){
+      html+='<div class="mt-tcard"><div class="mt-tcard-t">'+esc(t('mtTopCaps'))+'</div>'
+        +caps.map((p,i)=>{
+          const fx=legs(p.teamId,gw).map(x=>x.o+' ('+(x.h?'H':'A')+')').join(', ');
+          return '<div class="mt-cap phist" data-pid="'+p.id+'" data-pname="'+encodeURIComponent(p.name)+'">'
+            +'<span class="n">'+(i+1)+'</span>'+clubShirt(p.club,24,p.pos)
+            +'<span class="nm">'+esc(p.name)+(fx?' <small>v '+esc(fx)+'</small>':'')+'</span>'
+            +'<span class="x">'+(Number(p.xp1)||0).toFixed(1)+'</span></div>';
+        }).join('')+'</div>';
+    }
+    const gws=[]; for(let g=gw;g<gw+5&&g<=38;g++)gws.push(g);
+    if(gws.length&&fixtures&&fixtures.length){
+      const runs=teams.map(tm=>{
+        let s=0,n=0;
+        const cells=gws.map(g=>{const l=legs(tm.id,g); l.forEach(x=>{s+=x.d;n++}); return l;});
+        return {tm,cells,avg:n?s/n:99,n};
+      }).filter(r=>r.n).sort((a,b)=>a.avg-b.avg||b.n-a.n).slice(0,3);
+      if(runs.length){
+        html+='<div class="mt-tcard"><div class="mt-tcard-t"><span>'+esc(t('mtFxRuns')(gws.length))+'</span>'
+          +'<a href="fixture-targets.html">'+esc(t('mtFxMore'))+'</a></div>'
+          +runs.map(r=>'<div class="mt-run"><span class="c">'+esc(r.tm.short_name)+'</span><div class="f">'
+            +r.cells.map(l=>!l.length?'<span class="blank">–</span>'
+              :'<span class="d'+Math.round(l[0].d)+'">'+esc(l[0].o)+' '+(l[0].h?'H':'A')+(l.length>1?'+':'')+'</span>').join('')
+            +'</div></div>').join('')+'</div>';
+      }
+    }
+    box.innerHTML=html;
+    box.hidden=false;
+    mtTickDeadline();
+    if(!mtDlTimer)mtDlTimer=setInterval(mtTickDeadline,30000);
+  }catch(e){ console.warn('Home teaser failed:',e); box.hidden=true; }
+}
+// Called from renderAll: player data is in, so step one of the skeleton is done.
+function mtAfterRender(){
+  mtRenderTeaser();
+  if(typeof players!=='undefined'&&players.length)mtSkelStep(1);
+}
+
+$('fplId').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); const id=$('fplId').value.trim(); if(id)loadUserTeam(id); }
+});
+document.addEventListener('click',e=>{
+  if(!e.target||e.target.id!=='mtRetryBtn')return;
+  mtSync('busy',t('mtSyncLoading'));
+  if(typeof players!=='undefined'&&players.length)loadUserTeam(mtSavedId(),true);
+  else load().catch(()=>mtStaleFailed());
+});
+
+mtPaintForget();
+mtShowStale();
+
 // history modal close wiring
 // history modal close wiring
 $('histCloseBtn').addEventListener('click',closeHistory);
@@ -10173,6 +10458,8 @@ document.addEventListener('click',e=>{
   if(e.target===$('clearFplBtn')){
     $('fplId').value='';
     localStorage.removeItem('fplRockId');
+    try{ localStorage.removeItem(MT_SNAP_KEY); }catch(err){}
+    mtEndStale(); mtPaintForget();
     // entryId is what ensureTeamLoaded reads to decide a team is already in
     // hand. Leaving it set after a clear would make the next My Team or
     // My Leagues click silently do nothing instead of asking for an ID.
@@ -10193,6 +10480,7 @@ document.addEventListener('click',e=>{
   }
   if(e.target===$('changeIdBtn')){
     $('teamInput').hidden=false;
+    mtPaintForget();
     lgClear();
     const box=$('fplId');
     if(box){ box.value=localStorage.getItem('fplRockId')||box.value; box.focus(); box.select(); }
@@ -10247,6 +10535,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('histOverlay').
     const dsrc=$('dataSource'); if(dsrc){ dsrc.hidden=false; dsrc.open=true; }
     setDataStatus((e&&e.message)||String(e),'error');
     err(t('noSource'));
+    mtStaleFailed();
     const btn=$('runBtn'); if(btn){ btn.disabled=false; btn.textContent=t('loadData'); }
   }
 })().then(()=>{
