@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#10151c">
 <title>GW Odds — FPL Model</title>
 <style>
-/* odds-page-2026-12-15k — companion to index.html, same token system */
+/* odds-page-2026-12-17a — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -102,6 +102,12 @@ h1 em{font-style:italic;color:var(--accent-text)}
 .report-btns{display:flex;gap:8px;flex-wrap:wrap}
 .report-btn{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.08em;padding:9px 14px;min-height:40px;border:1px solid var(--accent);border-radius:3px;background:transparent;color:var(--accent-text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .report-btn:hover{background:var(--accent);color:#000}
+
+/* Score summary (odds-page-2026-12-17a): every predicted score as one
+   plain-text line per match, with a button that copies the lot. */
+.scores-list{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;line-height:1.7;color:var(--paper);
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;white-space:pre;overflow-x:auto;
+  user-select:all;-webkit-user-select:all}
 .report img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
 
 /* Fixture cards lay out as a responsive grid: one column on phones, two or
@@ -281,7 +287,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-15k';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-17a';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -326,6 +332,10 @@ const I18N = {
     cleanSheetLabel: 'clean sheet',
     noOddsForFixture: 'No odds captured for this fixture',
     reportTitle: 'Goals and CS Odds',
+    scoresTitle: 'Score predictions',
+    scoresCopy: 'Copy scores',
+    scoresCopied: 'Copied ✓',
+    scoresCopyFail: 'Copy blocked — press and hold the list to copy',
     reportShare: 'Share image',
     reportDownload: 'Download',
     reportHeading: 'Goals and CS Odds',
@@ -405,6 +415,10 @@ const I18N = {
     cleanSheetLabel: 'portería a cero',
     noOddsForFixture: 'No hay cuotas capturadas para este partido',
     reportTitle: 'Cuotas de goles y porterías a cero',
+    scoresTitle: 'Pronósticos de marcador',
+    scoresCopy: 'Copiar marcadores',
+    scoresCopied: 'Copiado ✓',
+    scoresCopyFail: 'Copia bloqueada — mantén pulsada la lista para copiar',
     reportShare: 'Compartir imagen',
     reportDownload: 'Descargar',
     reportHeading: 'Cuotas de goles y porterías a cero',
@@ -1156,6 +1170,7 @@ function render(gw, season, header, rowsByDay, resultsError, fellBackFrom){
     });
   });
 
+  renderScoreSummary(Object.values(rowsByDay).flat());
   renderReport(gw, Object.values(rowsByDay).flat());
   document.getElementById('footer').style.display = 'block';
 }
@@ -1427,6 +1442,52 @@ function addReportSection(id, title, alt, cv, name){
     });
   }, 'image/png');
 }
+/* ── SCORE SUMMARY ────────────────────────────────────────
+ * Directly under the fixture cards: each card's predicted score as
+ * "FUL 1-2 BRE", in kickoff order, and a button that copies them all. The
+ * prediction stays the prediction after a match is played, as on the cards.
+ * The list itself is selectable too, for browsers that block the clipboard. */
+function scoreSummaryText(cards){
+  const code = name => shortOf(name) || (name || '').slice(0, 3).toUpperCase();
+  return cards
+    .filter(c => c.row && c.row.score)
+    .sort((a, b) => new Date(a.row.kickoff) - new Date(b.row.kickoff))
+    .map(c => `${code(c.row.home)} ${c.row.score} ${code(c.row.away)}`)
+    .join('\n');
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){ /* fall through */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e){}
+  ta.remove();
+  return ok;
+}
+function renderScoreSummary(cards){
+  const old = document.getElementById('scores');
+  if (old) old.remove();
+  const text = scoreSummaryText(cards);
+  if (!text) return;
+  const sec = document.createElement('section');
+  sec.className = 'report'; sec.id = 'scores';
+  sec.innerHTML = `
+    <div class="report-head">
+      <span class="report-title">${t('scoresTitle')}</span>
+      <span class="report-btns"><button class="report-btn" type="button" data-copy>${t('scoresCopy')}</button></span>
+    </div>
+    <div class="scores-list"></div>`;
+  sec.querySelector('.scores-list').textContent = text;
+  const btn = sec.querySelector('[data-copy]');
+  btn.addEventListener('click', async () => {
+    const ok = await copyText(text);
+    btn.textContent = ok ? t('scoresCopied') : t('scoresCopyFail');
+    setTimeout(() => { btn.textContent = t('scoresCopy'); }, 2500);
+  });
+  document.getElementById('content').appendChild(sec);
+}
+
 async function renderReport(gw, cards){
   ['report', 'report-scorers'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
   const data = reportData(cards);
