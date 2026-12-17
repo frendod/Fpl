@@ -30,7 +30,8 @@
     background:repeating-linear-gradient(180deg,transparent 0 39px,rgba(232,228,220,.02) 39px 40px);
   }
   a{color:inherit}
-  /* price-changes-2026-12-17a: player names open the score card on index.html */
+  /* price-changes-2026-12-17b: names open the score card in a pop-up (pcard.js).
+     price-changes-2026-12-17a: player names open the score card on index.html */
   .plink{color:inherit;text-decoration:none;cursor:pointer}.plink:hover{text-decoration:underline}
   button{font-family:inherit;cursor:pointer}
   input{font-family:inherit}
@@ -184,7 +185,7 @@
 
 <script>
 'use strict';
-const APP_BUILD = 'price-changes-2026-12-17a';
+const APP_BUILD = 'price-changes-2026-12-17b';
 console.log('FPL Rock price changes build:', APP_BUILD);
 document.getElementById('buildStamp').textContent = APP_BUILD;
 
@@ -691,5 +692,6 @@ async function init(){
 
 init();
 </script>
+<script src="pcard.js?b=pcard-2026-12-17a"></script>
 </body>
 </html>

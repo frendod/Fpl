@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-build="targets-2026-12-17a">
+<html lang="en" data-build="targets-2026-12-17b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151c">
-<meta name="build" content="targets-2026-12-17a">
+<meta name="build" content="targets-2026-12-17b">
 <title>Fixture Targets — FPL Model</title>
 <style>
-/* targets-2026-12-17a: player names link to the score card (index.html?player=).
+/* targets-2026-12-17b: player names open the score card in a pop-up (pcard.js).
+   targets-2026-12-17a: player names link to the score card (index.html?player=).
    targets-2026-12-15g — companion to index.html, same token system as gw-odds.html */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
@@ -180,7 +181,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
 </div>
 
 <script>
-const TARGETS_BUILD = 'targets-2026-12-17a';
+const TARGETS_BUILD = 'targets-2026-12-17b';
 
 /* ══ WHAT THIS PAGE DOES ════════════════════════════════
    One row per club, the next N gameweeks (1–10), easiest first.
@@ -646,5 +647,6 @@ document.querySelectorAll('.langbtn').forEach(b => b.setAttribute('aria-pressed'
 applyStaticI18n();
 load();
 </script>
+<script src="pcard.js?b=pcard-2026-12-17a"></script>
 </body>
 </html>

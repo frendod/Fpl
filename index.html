@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* app-2026-12-17b: ?embed=1 = score card only, shown in a pop-up on the other pages (pcard.js) */
+try{if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('embed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -758,6 +760,11 @@ textarea:focus{border-color:var(--accent)}
 .bench-row td{color:var(--dim)}
 .bench-row td:first-child,.xi-row td:first-child{font-size:11px}
 .hist-overlay[hidden]{display:none!important}
+/* Embedded score card (app-2026-12-17b): inside another page's pop-up only the
+   card shows; the page behind shows through the scrim. */
+html.embed,html.embed body{background:transparent!important}
+html.embed body>*:not(#histOverlay){display:none!important}
+html.embed #histCmpBtn{display:none!important}
 /* the hidden attribute must beat any display: rule below (flex/grid/etc) */
 [hidden]{display:none!important}
 .hist-overlay{
@@ -2227,7 +2234,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-17a';
+const APP_BUILD = 'app-2026-12-17b';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -7736,7 +7743,30 @@ function closeHistory(){
   ov.hidden=true;
   ov.style.display='none';       // restore the inline failsafe
   document.body.style.overflow='';
+  cardEmbedPost('fplrock-card-close');
 }
+// Embedded mode (app-2026-12-17b): talk to the page that holds the pop-up.
+function cardEmbedPost(type){
+  try{
+    if(document.documentElement.classList.contains('embed')&&window.parent!==window)
+      window.parent.postMessage({type:type},location.origin);
+  }catch(e){}
+}
+function cardOpenById(pid){
+  pid=String(pid||'');
+  if(!/^\d+$/.test(pid))return false;
+  const row=(players||[]).find(p=>String(p.id)===pid)
+    ||((bootstrap&&bootstrap.elements)||[]).find(p=>String(p.id)===pid);
+  if(!row)return false;
+  openHistory(pid,row.name||row.web_name||'');
+  return true;
+}
+// The pop-up keeps this frame alive after the first card, so later taps
+// open straight away instead of booting the app again.
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||!e.data||e.data.type!=='fplrock-card-open')return;
+  cardEmbedPost(cardOpenById(e.data.pid)?'fplrock-card-ready':'fplrock-card-fail');
+});
 
 /* multi-season vs-club section with opponent + season-range filters and totals.
    histOppFilter: '' = all clubs (summary), or a club name (per-match).
@@ -10561,12 +10591,9 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('histOverlay').
   // to open that player's score card on top of whichever view is showing.
   try{
     const pid=new URLSearchParams(location.search).get('player');
-    if(!pid||!/^\d+$/.test(pid))return;
-    const row=(players||[]).find(p=>String(p.id)===pid)
-      ||((bootstrap&&bootstrap.elements)||[]).find(p=>String(p.id)===pid);
-    if(!row)return;
-    openHistory(pid,row.name||row.web_name||'');
-  }catch(e){}
+    if(!pid)return;
+    cardEmbedPost(cardOpenById(pid)?'fplrock-card-ready':'fplrock-card-fail');
+  }catch(e){ cardEmbedPost('fplrock-card-fail'); }
 });
 </script>
 </body>

@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#10151c">
 <title>GW Odds — FPL Model</title>
 <style>
-/* odds-page-2026-12-17c: team-news names link to the score card (index.html?player=).
+/* odds-page-2026-12-17d: team-news names open the score card in a pop-up (pcard.js).
+   odds-page-2026-12-17c: team-news names link to the score card (index.html?player=).
    odds-page-2026-12-17b — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
@@ -291,7 +292,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-17c';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-17d';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -1661,5 +1662,6 @@ load();
   try { console.log('%cGW Odds build: ' + ODDS_PAGE_BUILD, 'color:#d9a441;font-weight:bold'); } catch(e){}
 })();
 </script>
+<script src="pcard.js?b=pcard-2026-12-17a"></script>
 </body>
 </html>
