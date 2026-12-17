@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#10151c">
 <title>GW Odds — FPL Model</title>
 <style>
-/* odds-page-2026-12-17a — companion to index.html, same token system */
+/* odds-page-2026-12-17b — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -103,11 +103,13 @@ h1 em{font-style:italic;color:var(--accent-text)}
 .report-btn{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.08em;padding:9px 14px;min-height:40px;border:1px solid var(--accent);border-radius:3px;background:transparent;color:var(--accent-text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .report-btn:hover{background:var(--accent);color:#000}
 
-/* Score summary (odds-page-2026-12-17a): every predicted score as one
-   plain-text line per match, with a button that copies the lot. */
+/* Score summary (odds-page-2026-12-17a; list hidden since 17b): a button that
+   copies every predicted score, one plain-text line per match. The list only
+   shows if the browser blocks the clipboard, so it can be copied by hand. */
 .scores-list{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;line-height:1.7;color:var(--paper);
   background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;white-space:pre;overflow-x:auto;
-  user-select:all;-webkit-user-select:all}
+  user-select:all;-webkit-user-select:all;margin-top:10px}
+.scores-list[hidden]{display:none}
 .report img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
 
 /* Fixture cards lay out as a responsive grid: one column on phones, two or
@@ -287,7 +289,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-17a';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-17b';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -335,7 +337,7 @@ const I18N = {
     scoresTitle: 'Score predictions',
     scoresCopy: 'Copy scores',
     scoresCopied: 'Copied ✓',
-    scoresCopyFail: 'Copy blocked — press and hold the list to copy',
+    scoresCopyFail: 'Copy blocked — press and hold the list below',
     reportShare: 'Share image',
     reportDownload: 'Download',
     reportHeading: 'Goals and CS Odds',
@@ -418,7 +420,7 @@ const I18N = {
     scoresTitle: 'Pronósticos de marcador',
     scoresCopy: 'Copiar marcadores',
     scoresCopied: 'Copiado ✓',
-    scoresCopyFail: 'Copia bloqueada — mantén pulsada la lista para copiar',
+    scoresCopyFail: 'Copia bloqueada — mantén pulsada la lista de abajo',
     reportShare: 'Compartir imagen',
     reportDownload: 'Descargar',
     reportHeading: 'Cuotas de goles y porterías a cero',
@@ -1446,7 +1448,8 @@ function addReportSection(id, title, alt, cv, name){
  * Directly under the fixture cards: each card's predicted score as
  * "FUL 1-2 BRE", in kickoff order, and a button that copies them all. The
  * prediction stays the prediction after a match is played, as on the cards.
- * The list itself is selectable too, for browsers that block the clipboard. */
+ * The list stays hidden unless the clipboard is blocked; then it appears,
+ * selectable, so it can be copied by hand. */
 function scoreSummaryText(cards){
   const code = name => shortOf(name) || (name || '').slice(0, 3).toUpperCase();
   return cards
@@ -1477,13 +1480,14 @@ function renderScoreSummary(cards){
       <span class="report-title">${t('scoresTitle')}</span>
       <span class="report-btns"><button class="report-btn" type="button" data-copy>${t('scoresCopy')}</button></span>
     </div>
-    <div class="scores-list"></div>`;
+    <div class="scores-list" hidden></div>`;
   sec.querySelector('.scores-list').textContent = text;
   const btn = sec.querySelector('[data-copy]');
   btn.addEventListener('click', async () => {
     const ok = await copyText(text);
+    if (!ok) sec.querySelector('.scores-list').hidden = false;
     btn.textContent = ok ? t('scoresCopied') : t('scoresCopyFail');
-    setTimeout(() => { btn.textContent = t('scoresCopy'); }, 2500);
+    if (ok) setTimeout(() => { btn.textContent = t('scoresCopy'); }, 2500);
   });
   document.getElementById('content').appendChild(sec);
 }
