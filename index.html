@@ -2227,7 +2227,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-16a';
+const APP_BUILD = 'app-2026-12-17a';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -5043,7 +5043,7 @@ function plnParts(R){
   if(r.chipClash)bar+=warn(t('plnClash')(CHIP_LABELS[r.chip]));
   if(r.dropped.length)bar+=warn(t('plnDropped')(r.dropped.length));
   if(PLN.ui.mode==='sub'){const sp=plnP(PLN.ui.src);
-    bar+='<div class="pln-mode">'+t('plnSubMode')(esc(sp?sp.name:''))+'<span class="pln-sp"></span>'
+    bar+='<div class="pln-mode">'+t('plnSubMode')(sp?phName(sp.id,sp.name):'')+'<span class="pln-sp"></span>'
       +'<button class="pln-btn" data-pln-cancel>'+t('plnCancel')+'</button></div>'}
   out.bar=bar;
 
@@ -5069,8 +5069,8 @@ function plnParts(R){
   r.trs.forEach(tr=>{
     const po=plnP(tr.out),pn=plnP(tr.in);if(!po||!pn)return;
     const d=plnXp3(pn,gw)-plnXp3(po,gw);
-    h+='<div class="pln-mv"><span class="out">'+esc(po.name)+' <span class="pln-mono">'+plnMoney(tr.sell)+'</span></span><span>→</span>'
-      +'<span class="in">'+esc(pn.name)+' <span class="pln-mono">'+plnMoney(tr.cost)+'</span></span>'
+    h+='<div class="pln-mv"><span class="out">'+phName(tr.out,po.name)+' <span class="pln-mono">'+plnMoney(tr.sell)+'</span></span><span>→</span>'
+      +'<span class="in">'+phName(tr.in,pn.name)+' <span class="pln-mono">'+plnMoney(tr.cost)+'</span></span>'
       +'<span class="pln-mono '+(d>=0?'pln-good':'pln-bad')+'">'+(d>=0?'+':'')+d.toFixed(1)+' xP/3</span>'
       +(tr.locked?'<span class="pln-mono">'+t('plnLocked')+'</span>'
         :'<button class="pln-x" data-pln-undo="'+tr.in+'" aria-label="'+esc(t('plnUndo'))+'">✕</button>')+'</div>';
@@ -7020,7 +7020,7 @@ function renderXI(){
   const capBadge=cap.status!=='a'?'<span class="pbadge '+(cap.status==='d'?'doubt':cap.status==='i'||cap.status==='s'?'inj':cap.status==='u'?'unav':'new')+'" style="margin-left:6px;font-size:10px">!</span>':'';
   const xiVal=(xpMode?(xiScore/span):xiScore).toFixed(1);
   const hero=mtHeroHTML(xiVal,xpMode?'xP':t('xiScoreUnit'),esc(formation+' · £'+cost.toFixed(1)+'m'),[
-    [t('captain'),esc(cap.name)+capBadge],
+    [t('captain'),phName(cap.id,cap.name)+capBadge],
     [t('xiBudgetK'),'£'+(XI_BUDGET-cost).toFixed(1)+'m'],
     [t('xiWindowK'),xpMode?esc(span+' '+t('hGW')):'–'],
     [t('xiLockedK'),String(lockedPlayers.length)]],xpMode?t('xiPerGw'):'',false,t('shBest')+' · '+winLabel);
@@ -7297,7 +7297,7 @@ function cmpCard(p,i){
   return '<div class="cmp-card"><button class="cmp-sw" data-cmppick="'+i+'" aria-label="'+t('cmpAdd')+'">⇄</button>'
     +'<button class="cmp-x" data-cmpx="'+i+'" aria-label="✕">✕</button>'
     +clubShirt(p.club,56,p.pos)
-    +'<div class="cmp-name">'+p.name+'</div><div class="cmp-meta">'+p.club+' · '+p.pos+'</div>'
+    +'<div class="cmp-name">'+phName(p.id,p.name)+'</div><div class="cmp-meta">'+p.club+' · '+p.pos+'</div>'
     +'<div class="cmp-chip">£'+p.price.toFixed(1)+'m · '+p.sel.toFixed(1)+'%</div></div>';
 }
 function cmpFxChips(p,right){
@@ -7376,7 +7376,7 @@ function renderCompareStrip(){
   const ids=CMP.slots.filter(x=>x!=null);
   if(ids.length!==1){el.innerHTML='';return;}
   const p=cmpP(ids[0]); if(!p){el.innerHTML='';return;}
-  el.innerHTML='<div class="cmp-strip"><span>'+t('cmpStripOne')(p.name)+'</span><span style="display:flex;gap:6px">'
+  el.innerHTML='<div class="cmp-strip"><span>'+t('cmpStripOne')(phName(p.id,p.name))+'</span><span style="display:flex;gap:6px">'
     +'<button data-cmpclear="1">'+t('cmpClear')+'</button><button data-tblmode="cmp">'+t('cmpOpen')+'</button></span></div>';
 }
 /* ⇄ on a row: first tap fills slot one, second fills slot two and opens
@@ -8658,7 +8658,7 @@ function renderPlan(){
     const bb=p.bench,tc=p.triple,fh=p.free,wc=p.wild;
     return '<div class="halfsplit">'+label+' \u00b7 '+range+'</div>'
       +chipRow(t('benchBoost'),bb, bb?t('bbWhy')(Math.round(bb.coverage*100),bb.dbl):'')
-      +chipRow(t('tripleCap'),tc, tc&&tc.bestP?t('tcWhy')(tc.bestP.name,tc.best>5):'')
+      +chipRow(t('tripleCap'),tc, tc&&tc.bestP?t('tcWhy')(phName(tc.bestP.id,tc.bestP.name),tc.best>5):'')
       +(fh&&(fh.blank>0||fh.dbl>0)
           ?chipRow(t('freeHit'),fh, fh.blank>0?t('fhBlank')(fh.blank):t('fhDbl')(fh.dbl))
           :'<div class="chipcard"><div class="chipname">'+t('freeHit')+'</div><div class="chipbody">'
@@ -9283,6 +9283,13 @@ function lgClock(d){
   const p=n=>(n<10?'0':'')+n;
   return p(d.getHours())+':'+p(d.getMinutes());
 }
+// Any player name -> tappable link to the score card (app-2026-12-17a).
+// Uses the same delegated .phist handler as every other view.
+function phName(id,name,html){
+  if(id==null||id==='') return html!=null?html:esc(name);
+  return '<span class="phist" data-pid="'+id+'" data-pname="'+encodeURIComponent(name||'')+'">'
+       +(html!=null?html:esc(name))+'</span>';
+}
 // Player name that opens the existing history modal via the delegated handler.
 function lgPName(b){
   if(!b.p) return esc(b.name);
@@ -9527,7 +9534,7 @@ function lgPanePlayer(lid){
     +'</div>'
     +'<div class="lg-hits">'+chips+'</div>'
     +'<div class="lg-bar" style="border-top:none"><span class="lg-cap">'
-    +  esc(String(b.name).toUpperCase())+' · '+esc(b.club)
+    +  phName(b.el,b.name,esc(String(b.name).toUpperCase()))+' · '+esc(b.club)
     +  ' · '+esc(t('lgOwnedBy'))+' '+b.owners.length+'/'+ix.n
     +  ' · EO '+b.eo.toFixed(2)+'</span></div>'
     +'<div class="lg-cols">'
@@ -9792,7 +9799,7 @@ function lgPaneCap(lid){
 
   return list.map((b,i)=>'<div class="lg-caprow'+(i===0?' open':'')+'" data-lgcap="'+b.el+'">'
     +'<div class="lg-captop"><span class="pos">'+esc(b.pos)+'</span>'
-    +  '<span class="lg-capnm">'+esc(b.name)
+    +  '<span class="lg-capnm">'+phName(b.el,b.name)
     +    ' <span class="mono" style="color:var(--dim);font-size:10.5px">'+esc(b.club)+'</span></span>'
     +  '<span class="lg-capn">'+b.caps.length+' C</span>'
     +  '<span class="lg-cappc">'+Math.round(b.caps.length/ix.n*100)+'%</span></div>'
@@ -10059,7 +10066,7 @@ document.addEventListener('click',e=>{
   if(pk){ e.stopPropagation(); LG.sel[Number(pk.dataset.lgid)]=Number(pk.dataset.lgpick); renderLeagues(); return; }
 
   const cp=e.target.closest('[data-lgcap]');
-  if(cp){ e.stopPropagation(); cp.classList.toggle('open'); return; }
+  if(cp&&!e.target.closest('.phist')){ e.stopPropagation(); cp.classList.toggle('open'); return; }
 });
 
 document.addEventListener('keydown',e=>{
@@ -10544,11 +10551,21 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('histOverlay').
   // so the tabs already exist. Mirrors the click handler's own side effects.
   try{
     const v=new URLSearchParams(location.search).get('view');
-    if(!v)return;
-    const btn=document.querySelector('.tab[data-view="'+v+'"]');
-    if(!btn)return;
-    activateTab(v);
-    if(v==='myteam'||v==='leagues')ensureTeamLoaded(v);
+    const btn=v&&document.querySelector('.tab[data-view="'+v+'"]');
+    if(btn){
+      activateTab(v);
+      if(v==='myteam'||v==='leagues')ensureTeamLoaded(v);
+    }
+  }catch(e){}
+  // ?player=<FPL id> (app-2026-12-17a): the other pages link player names here
+  // to open that player's score card on top of whichever view is showing.
+  try{
+    const pid=new URLSearchParams(location.search).get('player');
+    if(!pid||!/^\d+$/.test(pid))return;
+    const row=(players||[]).find(p=>String(p.id)===pid)
+      ||((bootstrap&&bootstrap.elements)||[]).find(p=>String(p.id)===pid);
+    if(!row)return;
+    openHistory(pid,row.name||row.web_name||'');
   }catch(e){}
 });
 </script>

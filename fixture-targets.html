@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-build="targets-2026-12-15g">
+<html lang="en" data-build="targets-2026-12-17a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151c">
-<meta name="build" content="targets-2026-12-15g">
+<meta name="build" content="targets-2026-12-17a">
 <title>Fixture Targets — FPL Model</title>
 <style>
-/* targets-2026-12-15g — companion to index.html, same token system as gw-odds.html */
+/* targets-2026-12-17a: player names link to the score card (index.html?player=).
+   targets-2026-12-15g — companion to index.html, same token system as gw-odds.html */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -83,6 +84,7 @@ tr.pl td{border-bottom:1px solid var(--line2);padding:0 0 10px}
 .picks{display:flex;gap:8px;flex-wrap:wrap;padding:2px 12px 0 40px;position:sticky;left:0;max-width:min(100%,calc(100vw - 34px))}
 .pk{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:baseline;font-size:13px}
 .pk b{font-weight:600}
+.plink{color:inherit;text-decoration:none;cursor:pointer}.plink:hover{text-decoration:underline}
 .pk .pos,.pk .meta{font-family:Arial,Helvetica,sans-serif;font-size:11px}
 .pk .pos{font-size:10px}
 .pk .xp{font-family:Arial,Helvetica,sans-serif;font-weight:600;color:var(--accent-text)}
@@ -178,7 +180,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
 </div>
 
 <script>
-const TARGETS_BUILD = 'targets-2026-12-15g';
+const TARGETS_BUILD = 'targets-2026-12-17a';
 
 /* ══ WHAT THIS PAGE DOES ════════════════════════════════
    One row per club, the next N gameweeks (1–10), easiest first.
@@ -487,7 +489,7 @@ function prepare(boot, fixtures, next, M){
         }
         return s;
       });
-      players.push({ n:el.web_name, t:el.team, p:pos, c:price, st:el.status, xm:Math.round(M.XPE.scaleMinutes(inp.mins, a0).xMins), xp });
+      players.push({ id:el.id, n:el.web_name, t:el.team, p:pos, c:price, st:el.status, xm:Math.round(M.XPE.scaleMinutes(inp.mins, a0).xMins), xp });
     }
   }
   return { gws, teams, sides, players, model: !!M };
@@ -579,7 +581,7 @@ function render(){
     if (showPl){
       h += `<tr class="pl"><td colspan="${cols}"><div class="picks">${r.top.length ? r.top.map(p => {
         const risky = p.xm < 60 || p.st !== 'a';
-        return `<div class="pk"><b>${esc(p.n)}</b><span class="pos">${posLbl(p.p)}</span><span class="meta">£${p.c.toFixed(1)}</span><span class="meta ${risky ? 'warn' : ''}">${p.xm}′</span><span class="xp">${p.sum.toFixed(1)} ${t('xpWord')}</span></div>`;
+        return `<div class="pk"><b><a class="plink" href="index.html?player=${p.id}">${esc(p.n)}</a></b><span class="pos">${posLbl(p.p)}</span><span class="meta">£${p.c.toFixed(1)}</span><span class="meta ${risky ? 'warn' : ''}">${p.xm}′</span><span class="xp">${p.sum.toFixed(1)} ${t('xpWord')}</span></div>`;
       }).join('') : `<div class="pk none">${t('noPlayers')}</div>`}</div></td></tr>`;
     }
   });

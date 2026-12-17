@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#10151c">
 <title>GW Odds — FPL Model</title>
 <style>
-/* odds-page-2026-12-17b — companion to index.html, same token system */
+/* odds-page-2026-12-17c: team-news names link to the score card (index.html?player=).
+   odds-page-2026-12-17b — companion to index.html, same token system */
 :root{
   --ink:#10151c; --panel:#171d26; --panel2:#1e2530;
   --line:rgba(232,228,220,.10); --line2:rgba(232,228,220,.18);
@@ -246,6 +247,7 @@ footer{
   line-height:1.7;
 }
 footer a{color:var(--dim)}
+.plink{color:inherit;text-decoration:none;cursor:pointer}.plink:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -289,7 +291,7 @@ footer a{color:var(--dim)}
 </div>
 
 <script>
-const ODDS_PAGE_BUILD = 'odds-page-2026-12-17b';
+const ODDS_PAGE_BUILD = 'odds-page-2026-12-17c';
 const REPO_RAW = 'https://raw.githubusercontent.com/frendod/Fpl/main/history/odds';
 
 /* ── I18N ──────────────────────────────────────────────── */
@@ -895,6 +897,7 @@ function teamNews(evBefore, evAfter, teamIds){
     const pl = findPlayer(it.name, teamIds);
     return Object.assign(it, {
       label: pl ? pl.web : it.name,
+      pid: pl ? pl.id : null,
       club: pl && PLAYERS.teamShort[pl.team] ? PLAYERS.teamShort[pl.team] : '',
     });
   });
@@ -1003,7 +1006,7 @@ function newsHtml(news){
     const ic = it.kind === 'out' ? '✕' : (it.kind === 'bench' ? '▼' : '▲');
     const what = it.kind === 'out' ? t('newsOut') : (it.kind === 'bench' ? t('newsBench') : t('newsStart'));
     const px = it.pb == null ? `${fmtPrice(it.pa)} → ${t('newsPulled')}` : `${fmtPrice(it.pa)} → ${fmtPrice(it.pb)}`;
-    return `<div class="news-row ${it.kind}"><span class="ic">${ic}</span><span class="who"><b>${it.label}</b><span>${it.club ? it.club + ' · ' : ''}${what}</span></span><span class="px">${px}</span></div>`;
+    return `<div class="news-row ${it.kind}"><span class="ic">${ic}</span><span class="who"><b>${it.pid != null ? `<a class="plink" href="index.html?player=${it.pid}">${it.label}</a>` : it.label}</b><span>${it.club ? it.club + ' · ' : ''}${what}</span></span><span class="px">${px}</span></div>`;
   }).join('');
   return head + `<div class="news">${rows}${more > 0 ? `<div class="news-row"><span class="ic"></span><span class="who">${t('newsMore')(more)}</span><span class="px"></span></div>` : ''}</div>`;
 }

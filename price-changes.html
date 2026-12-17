@@ -30,6 +30,8 @@
     background:repeating-linear-gradient(180deg,transparent 0 39px,rgba(232,228,220,.02) 39px 40px);
   }
   a{color:inherit}
+  /* price-changes-2026-12-17a: player names open the score card on index.html */
+  .plink{color:inherit;text-decoration:none;cursor:pointer}.plink:hover{text-decoration:underline}
   button{font-family:inherit;cursor:pointer}
   input{font-family:inherit}
   .mono{font-family:Arial,Helvetica,sans-serif}
@@ -182,7 +184,7 @@
 
 <script>
 'use strict';
-const APP_BUILD = 'price-changes-2026-12-15g';
+const APP_BUILD = 'price-changes-2026-12-17a';
 console.log('FPL Rock price changes build:', APP_BUILD);
 document.getElementById('buildStamp').textContent = APP_BUILD;
 
@@ -547,7 +549,7 @@ function rowHtml(p){
   return '<div class="epc-row">'
     + '<div class="epc-row-top">'
       + '<span class="epc-dot" style="background:' + p.color + '"></span>'
-      + '<span class="epc-row-name">' + escapeHtml(p.name) + '</span>' + squadTag + statusTag
+      + '<span class="epc-row-name">' + pLink(p) + '</span>' + squadTag + statusTag
       + '<span class="epc-row-pos">' + p.pos + '</span>'
       + '<span class="epc-row-price">£' + p.price + '</span>'
     + '</div>'
@@ -559,12 +561,16 @@ function rowHtml(p){
   + '</div>';
 }
 
+function pLink(p){
+  return '<a class="plink" href="index.html?player=' + encodeURIComponent(p.id) + '">' + escapeHtml(p.name) + '</a>';
+}
+
 function cardHtml(p){
   const inSquad = state.squadIds && state.squadIds.has(p.id);
   const color = p.progress > 0 ? 'var(--good)' : 'var(--bad)';
   return '<div class="epc-card' + (inSquad ? ' in-squad' : '') + '">'
     + '<div class="epc-card-top">'
-      + '<div><div class="epc-card-name">' + escapeHtml(p.name) + '</div>'
+      + '<div><div class="epc-card-name">' + pLink(p) + '</div>'
       + '<div class="epc-card-meta">' + p.short + ' · ' + p.pos + ' · £' + p.price + (p.status ? ' · ' + p.status : '') + '</div></div>'
       + '<div class="epc-ring"><div class="epc-ring-fill" style="background:conic-gradient(' + color + ' 0% ' + p.meter + '%, var(--line2) ' + p.meter + '% 100%)"></div>'
       + '<div class="epc-ring-hole">' + p.meter + '%</div></div>'
@@ -598,7 +604,7 @@ function renderDashboard(){
   if (state.squadIds){
     const squadRows = state.players.filter(p => state.squadIds.has(p.id) && p.progress !== 0 && !p.locked && !p.calibrating)
       .sort((a,b)=>b.predicted-a.predicted)
-      .map(p => '<div class="epc-squad-row"><span>' + escapeHtml(p.name) + '</span>'
+      .map(p => '<div class="epc-squad-row"><span>' + pLink(p) + '</span>'
         + '<span class="epc-squad-vals">'
           + '<span class="epc-squad-now">' + t('nowLabel') + ' ' + p.now + '</span>'
           + '<span style="color:' + (p.progress>0?'var(--good)':'var(--bad)') + '">' + p.delta + '</span>'
