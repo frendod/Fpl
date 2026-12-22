@@ -2234,7 +2234,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-22a';
+const APP_BUILD = 'app-2026-12-22b';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -4061,6 +4061,8 @@ async function loadUserTeam(fplId, bust){
       rankByGw:rankByGw,
       // Each played week's history row (points, GW rank, total, bench, transfers, hit)
       histByGw:(histRows||[]).reduce((m,r)=>{m[r.event]=r;return m},{}),
+      // Season total off the entry summary; FPL corrects it before the history row
+      entryTotal:entry.summary_overall_points!=null?{gw:entry.current_event,total:entry.summary_overall_points}:null,
       noTransfers:{open:false,status:'idle',data:null,error:null},
       rolled:{open:false,status:'idle',data:null,error:null}
     };
@@ -5279,6 +5281,8 @@ function renderUserTeam(){
   // nothing else can observe the globals mid-swap.
   const rolled=userTeam.rolled;
   const rolledActive=!!(rolled&&rolled.open&&rolled.onPitch&&rolled.status==='ready'&&rolled.data&&rolled.data.gw===userTeam.gw);
+  // Read before the swap below, so the rolled squad never changes the season total.
+  const seasonTotal=userTeam.isFuture?null:mtSeasonTotalFor(userTeam.gw);
   let realSnap=null;
   if(rolledActive){
     realSnap={picks:userTeam.picks,gwScores:userTeam.gwScores,gwMinutes:userTeam.gwMinutes,
@@ -5406,7 +5410,7 @@ function renderUserTeam(){
     html+=mtHeroHTML(shown,t('mtPtsUnit'),esc(right.join(' · ')),[
       [t('mtOR'),shownRank?Number(shownRank).toLocaleString()+arrow:'–'],
       [t('mtGwRank'),H&&H.rank?mtShortRank(H.rank):'–'],
-      [t('mtSeasonTotal'),H&&H.total_points!=null?esc(String(H.total_points)):'–'],
+      [t('mtSeasonTotal'),'<span data-season-total>'+(seasonTotal!=null?esc(String(seasonTotal)):'–')+'</span>'],
       [t('mtBenchPts'),H&&H.points_on_bench!=null?esc(String(H.points_on_bench)):'–']],'',!rolledActive);
   }else{
     // Plan card: projected xP net of hits, the week's ledger numbers beside it.
@@ -5482,7 +5486,7 @@ function renderUserTeam(){
 
   // What the Share button sends: the squad exactly as drawn.
   MT_SHARE=mtShareData({fut,gw,picks,xi,SHV,total:fut?totalPoints:((rolledActive&&rolled.data.actualTotal!=null)?rolled.data.actualTotal:totalPoints),
-    H,plnWeek,parts,rolled:rolledActive});
+    H,plnWeek,parts,rolled:rolledActive,seasonTotal});
 
   $('teamBody').innerHTML=html;
 
@@ -5945,14 +5949,14 @@ function mtShareData(o){
   if(!o.fut){
     const rk=rankForView();
     sub1=G(o.gw)+(rk?' · '+t('mtOR')+' '+Number(rk).toLocaleString():'');
-    sub2=(o.H&&o.H.total_points!=null?t('mtSeasonTotal')+' '+o.H.total_points+' · ':'')+chip;
+    sub2=(o.seasonTotal!=null?t('mtSeasonTotal')+' '+o.seasonTotal+' · ':'')+chip;
     foot=capPl?t('shCaptain')+' '+capPl.name+' '+(o.SHV[capId]!=null?o.SHV[capId]:''):'';
     const H=o.H, prev=(userTeam.rankByGw||{})[o.gw-1];
     hdr={right:[chip].concat(H?[t('mtTrN')(H.event_transfers||0),(H.event_transfers_cost?'−'+H.event_transfers_cost:'0')+' '+t('mtHitWord')]:[]).join(' · '),
       boxSub:'', gwTitle:G(o.gw), gwSub:(($('mtGwSub')||{}).textContent||''),
       stats:[{k:t('mtOR'),v:rk?Number(rk).toLocaleString():'–',arr:rk&&prev&&rk!==prev?(rk<prev?'up':'dn'):''},
         {k:t('mtGwRank'),v:H&&H.rank?mtShortRank(H.rank):'–'},
-        {k:t('mtSeasonTotal'),v:H&&H.total_points!=null?String(H.total_points):'–'},
+        {k:t('mtSeasonTotal'),v:o.seasonTotal!=null?String(o.seasonTotal):'–',season:true},
         {k:t('mtBenchPts'),v:H&&H.points_on_bench!=null?String(H.points_on_bench):'–'}]};
   }else{
     const n=o.plnWeek?o.plnWeek.trs.length:0;
@@ -6097,6 +6101,9 @@ function shRefresh(d){
   d.rows.forEach(r=>r.forEach(p=>{p.val=v(p.id)}));
   (d.bench||[]).forEach(p=>{p.val=v(p.id)});
   d.num=String(calculateGWTotal());
+  const season=mtSeasonTotalFor(d.gw), cell=(d.stats||[]).find(s=>s.season);
+  if(season!=null&&cell)cell.v=String(season);
+  if(season!=null)d.sub2=t('mtSeasonTotal')+' '+season+' · '+(activeChipLabel()||t('mtNoChipShort'));
   if(d.capId)d.foot=t('shCaptain')+' '+d.capName+' '+v(d.capId);
   if(d.mkText)d.text=d.mkText();
 }
@@ -6460,12 +6467,39 @@ function calculateGWTotal(){
   return userTeam.isFuture?total.toFixed(1):total;
 }
 
+/* Season total for the gameweek in view (app-2026-12-22b).
+   FPL updates a gameweek in stages, and its history row can hold the corrected
+   points beside the old total. So until FPL flags the week complete (finished
+   and data_checked) the total is last week's + the points box - any hit. Once
+   flagged, or while scores are still loading, it is FPL's own figure: the entry
+   summary for the current week, the history row for any other. */
+function mtSeasonTotalFor(gw){
+  const hist=userTeam.histByGw||{}, H=hist[gw]||null, E=userTeam.entryTotal;
+  const official=E&&E.gw===gw?E.total:(H&&H.total_points!=null?H.total_points:null);
+  const ev=mtEvent(gw);
+  if(gw!==userTeam.currentEvent||!ev||(ev.finished&&ev.data_checked)||!H)return official;
+  const sc=userTeam.gwScores||{};
+  const ready=!!mtLiveFor(gw)&&(userTeam.picks||[]).every(p=>{
+    if(sc[p.element]!==undefined)return true;
+    const pl=mtPlayer(p.element);
+    return !!pl&&!mtTeamFx(pl.teamId,gw).some(f=>f.started);
+  });
+  if(!ready)return official;
+  // No earlier row means this is the team's first week, so it starts from 0.
+  const before=Object.keys(hist).map(Number).filter(g=>g<gw);
+  const prev=before.length?hist[Math.max(...before)].total_points:0;
+  if(prev==null)return official;
+  return prev+calculateGWTotal()-(H.event_transfers_cost||0);
+}
+
 // Update total in header dynamically
 function updateGWTotal(){
   // The score box holds just the number; the unit sits beside it.
   const totalDiv=document.querySelector('[data-team-total]');
   if(totalDiv&&!userTeam.isFuture){
     totalDiv.textContent=String(calculateGWTotal());
+    const seasonEl=document.querySelector('[data-season-total]'), season=mtSeasonTotalFor(userTeam.gw);
+    if(seasonEl&&season!=null)seasonEl.textContent=String(season);
   }
   
   // Mark autosub players visually
