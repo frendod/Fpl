@@ -1,4 +1,4 @@
-/* xp-engine.js — xpe-2026-09-10c
+/* xp-engine.js — xpe-2026-12-22a
  *
  * Expected points, built from FPL's own scoring rules. Pure functions only:
  * no DOM, no fetch, no globals read. The same text runs in the node backtest
@@ -26,6 +26,13 @@
  * 2026-09-10c — availability(): FPL's injury flags as a multiplier on the
  * minutes model, for the app. The backtest has no flags, so its output is
  * unchanged; the live app gains the one input the backtest never had.
+ *
+ * 2026-12-22a — the minutes prior now learns from this season. It was last
+ * season (or the price band) all year, so a new regular who had started all
+ * of the last four was held near 71% to start when such players start
+ * 80-87%. Matches from before the four-gameweek window now update that prior
+ * (seasMin); the window itself is unchanged. Walk-forward RMSE fell in
+ * 2024-25, 2025-26 and 2026-27 GW1-15. seasMin=0 gives the old model.
  */
 const XPE = (() => {
 
@@ -55,6 +62,7 @@ const XPE = (() => {
     teamP: 8,           // pseudo-matches of prior behind team ratings
     minWin: 4,          // gameweeks in the minutes window (backtested earlier)
     minPrior: 2,        // pseudo-gameweeks of prior in the minutes window
+    seasMin: 5,         // pseudo-matches of last season behind this season's earlier matches (0 = off)
     cold: 1.5,          // expected minutes for present-but-never-played
     subMins: 18,
     base: { GKP: 88, DEF: 76, MID: 67, FWD: 72 },   // minutes when starting, fallback
@@ -296,10 +304,23 @@ const XPE = (() => {
       }
     }
     const bm = bandMinutes(P, pos, price);
-    const minPrior = p1 && p1.rows >= 5 ? {
+    let minPrior = p1 && p1.rows >= 5 ? {
       pStart: shrink(p1.starts, p1.rows, bm.pStart, 5), q60: shrink(p1.st60, p1.starts, bm.q60, 5),
       mStart: shrink(p1.stMins, p1.starts, bm.mStart, 5), pSub: shrink(p1.subApps, p1.rows - p1.starts, bm.pSub, 5),
     } : bm;
+    /* This season's matches from before the window update the prior. The
+     * window's own matches are left out here, so none is counted twice. */
+    const earlier = o.seasMin > 0 ? me.win.slice(0, -o.minWin) : [];
+    if (earlier.length) {
+      const s = earlier.filter(w => w.starts >= 1), K = o.seasMin, q = minPrior;
+      const subs = earlier.filter(w => !(w.starts >= 1) && w.minutes > 0).length;
+      minPrior = {
+        pStart: shrink(s.length, earlier.length, q.pStart, K),
+        q60: shrink(s.filter(w => w.minutes >= 60).length, s.length, q.q60, K),
+        mStart: shrink(s.reduce((t, w) => t + w.minutes, 0), s.length, q.mStart, K),
+        pSub: shrink(subs, earlier.length - s.length, q.pSub, K),
+      };
+    }
     const mins = minutesModel(me.win.slice(-o.minWin), minPrior, pos, o);
     return { rates, mins };
   }
@@ -338,5 +359,5 @@ const XPE = (() => {
 
   return { rulesFor, DEFAULTS, DCTHR, pmf, pAtLeast, eFloorDiv, shrink, teamRatings, lambdas, minutesModel, fixtureXP,
     buildPriors, bandRate, bandMinutes, dcBandFrom, playerInputs, fixtureContext, band, availability, scaleMinutes,
-    STAMP: 'xpe-2026-09-10c' };
+    STAMP: 'xpe-2026-12-22a' };
 })();
