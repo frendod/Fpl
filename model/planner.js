@@ -1,4 +1,4 @@
-/* model/planner.js · planner-2026-10-25a
+/* model/planner.js · planner-2026-12-23b
    Transfer planner rules for My Team. Pure functions, no DOM and no fetch, so
    the same file runs in the browser (window.FPLPlanner) and under Node for
    planner-test.mjs.
@@ -30,7 +30,7 @@
    between now and then; the UI says so. */
 (function (g) {
   'use strict';
-  const PLANNER_BUILD = 'planner-2026-10-25a';
+  const PLANNER_BUILD = 'planner-2026-12-23b';
   const MAX_FT = 5, HIT = 4, CLUB_CAP = 3, FIRST_HALF_END = 19;
   const FREE_CHIPS = { wildcard: 1, freehit: 1 };
   const CHIPS = ['wildcard', 'freehit', 'bboost', '3xc'];
@@ -100,6 +100,38 @@
     const c = { GKP: 0, DEF: 0, MID: 0, FWD: 0 };
     for (let i = 0; i < 11; i++) { const p = posOf(order[i]); if (c[p] == null) return false; c[p]++; }
     return c.GKP === 1 && c.DEF >= 3 && c.MID >= 2 && c.FWD >= 1 && posOf(order[11]) === 'GKP';
+  }
+
+  /* The same 15 players put in their best order by xP: the highest-scoring legal
+     XI, each line running highest to lowest from the left, then the bench as
+     keeper, then outfield highest first (that is also the auto-sub order).
+     Ties keep the order they came in, so running this on its own output changes
+     nothing. */
+  function bestOrder(order, posOf, xpOf) {
+    const by = { GKP: [], DEF: [], MID: [], FWD: [] };
+    order.forEach(id => { const l = by[posOf(id)]; if (l) l.push(id); });
+    const xp = {};
+    order.forEach(id => { xp[id] = Number(xpOf(id)) || 0; });
+    Object.values(by).forEach(l => l.sort((a, b) => xp[b] - xp[a]));
+    const sum = l => l.reduce((t, id) => t + xp[id], 0);
+    let best = null, top = -Infinity;
+    for (let d = 3; d <= 5; d++) for (let m = 2; m <= 5; m++) {
+      const f = 10 - d - m;
+      if (f < 1 || f > 3 || by.DEF.length < d || by.MID.length < m || by.FWD.length < f) continue;
+      const pick = [by.DEF.slice(0, d), by.MID.slice(0, m), by.FWD.slice(0, f)];
+      const v = pick.reduce((t, l) => t + sum(l), 0);
+      if (v > top + 1e-9) { top = v; best = pick; }
+    }
+    if (!best || by.GKP.length !== 2) return order.slice();
+    const xi = [by.GKP[0]].concat(...best);
+    const bench = order.filter(id => !xi.includes(id) && id !== by.GKP[1]).sort((a, b) => xp[b] - xp[a]);
+    return [by.GKP[0]].concat(...best, by.GKP[1], bench);
+  }
+
+  /* Armband by xP: the best starter is captain, the next best is vice. */
+  function bestArmband(order, xpOf) {
+    const l = order.slice(0, 11).sort((a, b) => (Number(xpOf(b)) || 0) - (Number(xpOf(a)) || 0));
+    return { cap: l[0], vc: l[1] };
   }
 
   /* Where a chip is already spoken for in gw's half: {where:'played'|'planned', gw}
@@ -199,7 +231,7 @@
   }
 
   const API = { PLANNER_BUILD, MAX_FT, HIT, CLUB_CAP, FIRST_HALF_END, CHIPS,
-    sellPrice, half, deriveFT, purchasePrices, validXI, chipTaken, resolve, addTransfer };
+    sellPrice, half, deriveFT, purchasePrices, validXI, bestOrder, bestArmband, chipTaken, resolve, addTransfer };
   g.FPLPlanner = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
