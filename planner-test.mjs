@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* planner-test.mjs — plantest-2026-10-25a
+/* planner-test.mjs — plantest-2026-12-23b
  *
  * Rules test for the transfer planner in model/planner.js.
  * Run from the repo root:  node planner-test.mjs
@@ -114,6 +114,50 @@ eq(plan[10].tr, [], 'pending: sending him back cancels the move');
 
 R = run({ 10: { tr: [{ out: 9, in: 14 }] } });
 eq([R[10].cap, R[10].vc], [10, 14], 'captain: sold captain promotes the vice, new vice is best by xP');
+
+/* ── optimise ── */
+{
+  const pos = deps.pos, best = (o, x) => P.bestOrder(o, pos, i => x[i]);
+  const sumXI = (o, x) => o.slice(0, 11).reduce((t, i) => t + x[i], 0);
+  // every legal XI by brute force, to check the pick against
+  const brute = (o, x) => {
+    let top = -Infinity;
+    const rec = (i, c) => {
+      if (c.length === 11) {
+        const rest = o.filter(k => !c.includes(k)).sort((a, b) => (pos(b) === 'GKP') - (pos(a) === 'GKP'));
+        if (P.validXI(c.concat(rest), pos)) top = Math.max(top, sumXI(c, x));
+        return;
+      }
+      if (i === 15 || 15 - i < 11 - c.length) return;
+      rec(i + 1, c.concat(o[i])); rec(i + 1, c);
+    };
+    rec(0, []); return top;
+  };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let legal = true, optimal = true, sorted = true, stable = true;
+  for (let k = 0; k < 60; k++) {
+    const x = {}; order.forEach(i => { x[i] = rnd() < .2 ? 0 : Math.round(rnd() * 80) / 10; });
+    const o = best(order, x);
+    if (!P.validXI(o, pos) || new Set(o).size !== 15) legal = false;
+    if (Math.abs(sumXI(o, x) - brute(order, x)) > 1e-9) optimal = false;
+    for (let i = 1; i < 11; i++) if (pos(o[i]) === pos(o[i - 1]) && x[o[i]] > x[o[i - 1]]) sorted = false;
+    if (x[o[13]] > x[o[12]] || x[o[14]] > x[o[13]]) sorted = false;
+    if (JSON.stringify(best(o, x)) !== JSON.stringify(o)) stable = false;
+  }
+  ok(legal, 'optimise: always a legal XI from the same 15');
+  ok(optimal, 'optimise: matches brute force over every legal XI');
+  ok(sorted, 'optimise: lines and bench run highest to lowest');
+  ok(stable, 'optimise: running it twice changes nothing');
+  const x = { ...XP, 13: 9, 17: 8 };             // two bench players are now the best two
+  const o = best(order, x), arm = P.bestArmband(o, i => x[i]);
+  eq([arm.cap, arm.vc], [13, 17], 'optimise: captain is the top xP, vice the second');
+  const a = run({ 10: { order: o, ...arm } })[10];
+  eq([a.cap, a.vc], [13, 17], 'optimise: the planner accepts that armband');
+  const c = run({ 10: { order: o, ...arm, cap: 9 } })[10];
+  eq([c.cap, c.vc], [9, 17], 'optimise: captain can still be changed by hand');
+  const w = run({ 10: { order: best(order, { ...XP, 1: 0 }) } });
+  eq([w[10].order[0], w[11].order[0]], [2, 2], 'optimise: saved order is used and carries into the next week');
+}
 
 console.log('\n' + (n - bad) + '/' + n + ' passed · ' + P.PLANNER_BUILD);
 process.exit(bad ? 1 : 0);

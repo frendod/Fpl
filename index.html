@@ -1872,6 +1872,9 @@ tbody tr.dead td:first-child{padding-left:26px}
 #teamBody .mt2-pzbar .objseg button{font-size:10px;padding:6px 9px;color:#fff}
 #teamBody .mt2-pzbar .objseg button[aria-pressed="true"]{color:#000}
 #teamBody .mt2-pzbar .cvbar>.objseg:only-child{margin-left:auto}
+/* Optimise (app-2026-12-23a): future weeks only, in the corner Pitch / List uses on played ones */
+#teamBody .mt2-pzbar .objseg button.mt-opt{background:#d9a441;color:#000;font-weight:700;height:23.5px;padding-top:0;padding-bottom:0;line-height:1}
+#teamBody .mt2-pzbar .objseg button.mt-opt:disabled{background:transparent;color:#fff;opacity:1}
 .mt2-hint{font-size:11.5px;color:var(--paper);padding:0 4px 8px;line-height:1.4}
 /* Phones (app-2026-12-15h): GW bar, score card and pitch tightened so the
    whole squad, bench included, fits on one screen. */
@@ -2032,7 +2035,7 @@ tbody tr.dead td:first-child{padding-left:26px}
   <!-- Club shirt icons (shirtSVG). Optional: if it fails to load, shirts are simply left out. -->
   <script src="shirts.js?b=shirts-2026-10-25c"></script>
   <!-- Transfer planner rules (FPLPlanner). Optional: if it fails to load, future gameweeks fall back to the current squad. -->
-  <script src="model/planner.js?b=planner-2026-10-25a"></script>
+  <script src="model/planner.js?b=planner-2026-12-23b"></script>
 
   <div class="view" id="view-picks"><div class="pickgrid" id="pickGrid"></div></div>
   
@@ -2234,7 +2237,7 @@ tbody tr.dead td:first-child{padding-left:26px}
 
 /* App build stamp — bump this whenever index.html changes, so you can confirm
    which version is live. Shows in the header and logs to the console. */
-const APP_BUILD = 'app-2026-12-22b';
+const APP_BUILD = 'app-2026-12-23b';
 
 /* ══ I18N ══════════════════════════════════════════════
    Every user-facing string keyed here. t(key) returns it in
@@ -2490,7 +2493,8 @@ const I18N={
     mtOR:'Overall rank', mtGwRank:'GW rank', mtSeasonTotal:'Total', mtBenchPts:'Bench',
     mtNoChipShort:'No chip', mtTrN:n=>n+(n===1?' transfer':' transfers'), mtHitWord:'hit',
     mtTrUsed:'Transfers', mtBankK:'Bank', mtHitsK:'Hits', mtPlanK:n=>n+'-GW plan', mtNetHits:'net of hits',
-    mtTapHint:'Tap a player to transfer or sub', mtWhatIf:'What if?', mtShare:'Share',
+    mtTapHint:'Tap a player to transfer or sub', mtOpt:'Optimise', mtOptOn:'✓ Optimised',
+    mtOptTip:'Start the players with the most xP, bench the lowest, order each line highest first, and captain the top two (C, V)', mtWhatIf:'What if?', mtShare:'Share',
     mtWiRoll:p=>'…I’d rolled (GW'+p+' team)', mtWiNone:'…no changes all season',
     mtWiYou:'You scored', mtWiRolled:'Rolled', mtWiGw1:'GW1 team', mtWiActual:'Actual total', mtWiDiff:'Difference',
     mtWiRollNote:p=>'Your GW'+p+' squad and captain, no chip, scored on this gameweek’s results.',
@@ -2825,7 +2829,8 @@ const I18N={
     mtOR:'Clasificación', mtGwRank:'Puesto jornada', mtSeasonTotal:'Total', mtBenchPts:'Banquillo',
     mtNoChipShort:'Sin comodín', mtTrN:n=>n+(n===1?' fichaje':' fichajes'), mtHitWord:'penalización',
     mtTrUsed:'Fichajes', mtBankK:'Banco', mtHitsK:'Penaliz.', mtPlanK:n=>'Plan '+n+' jornadas', mtNetHits:'neto de penalizaciones',
-    mtTapHint:'Toca un jugador para fichar o cambiar', mtWhatIf:'¿Y si…?', mtShare:'Compartir',
+    mtTapHint:'Toca un jugador para fichar o cambiar', mtOpt:'Optimizar', mtOptOn:'✓ Optimizado',
+    mtOptTip:'Alinea a los jugadores con más xP, deja en el banquillo a los de menos, ordena cada línea de mayor a menor y da el brazalete a los dos mejores (C, V)', mtWhatIf:'¿Y si…?', mtShare:'Compartir',
     mtWiRoll:p=>'…hubiera guardado (equipo J'+p+')', mtWiNone:'…sin cambios en la temporada',
     mtWiYou:'Tu puntuación', mtWiRolled:'Guardando', mtWiGw1:'Equipo J1', mtWiActual:'Total real', mtWiDiff:'Diferencia',
     mtWiRollNote:p=>'Tu plantilla y capitán de la J'+p+', sin comodín, puntuados en esta jornada.',
@@ -4950,6 +4955,21 @@ function plnPicksFor(r){
     multiplier:i<11||r.chip==='bboost'?(id===r.cap?(r.chip==='3xc'?3:2):1):0,
     is_captain:id===r.cap,is_vice_captain:id===r.vc}));
 }
+/* Optimise: the week's own 15 in their best xP order, armband on the top two
+   (rules in planner.js). Saved as that week's line-up, captain and vice, the
+   same places a manual change is saved, so any of it can be changed by hand. */
+function plnBest(r,gw){
+  if(!FPLPlanner.bestArmband)return null;      // older planner.js still deployed
+  const xp=id=>{const p=plnP(id);return p?projectedPoints(p,gw):0};
+  const order=FPLPlanner.bestOrder(r.order,id=>{const p=plnP(id);return p?p.pos:''},xp);
+  return Object.assign({order},FPLPlanner.bestArmband(order,xp));
+}
+function plnOptBtn(r,gw){
+  const o=r&&plnBest(r,gw); if(!o)return '';
+  const done=o.cap===r.cap&&o.vc===r.vc&&o.order.every((id,i)=>id===r.order[i]);
+  return '<span class="objseg"><button type="button" class="mt-opt" data-pln-opt title="'+esc(t('mtOptTip'))+'"'
+    +(done?' disabled':'')+'>'+esc(t(done?'mtOptOn':'mtOpt'))+'</button></span>';
+}
 function plnXp3(p,gw){let s=0;for(let i=0;i<3&&gw+i<=38;i++)s+=projectedPoints(p,gw+i);return s}
 function plnGp(gw){if(!userTeam.planIntent)plnSetIntent({});const I=userTeam.planIntent;return (I[gw]=I[gw]||{tr:[]})}
 function plnChanged(){plnSave();renderUserTeam()}
@@ -5218,6 +5238,12 @@ document.addEventListener('click',e=>{
     const v=(($('plnName')||{}).value||'').trim().slice(0,24);
     userTeam.planSlots.slots[userTeam.planSlots.active].name=v;plnClose();plnChanged();return;
   }
+  if(e.target.closest('[data-pln-opt]')){
+    if(!userTeam.isFuture)return;
+    const gw=userTeam.gw,r=plnResolve()[gw],o=r&&plnBest(r,gw);
+    if(o){Object.assign(plnGp(gw),o);PLN.ui={mode:null,src:null,targets:[]};plnChanged()}
+    return;
+  }
   if(e.target.closest('[data-pln-cancel]')){PLN.ui={mode:null,src:null,targets:[]};renderUserTeam();return}
   const rs=e.target.closest('[data-pln-reset]');
   if(rs){
@@ -5446,7 +5472,7 @@ function renderUserTeam(){
   const wiOK=!fut&&gw>1;
   html+='<div class="mt2-pz">'
     +'<div class="mt2-pzbar"><span class="mt2-pzlabel">'+esc(fut&&plnReady()?t('mtTapHint'):t('sqStarting'))+'</span>'
-    +cardValBar(mtViewSeg())+'</div>'
+    +cardValBar(fut?plnOptBtn(plnWeek,gw):mtViewSeg())+'</div>'
     +(rolledActive?'<div class="mt2-banner"><span>'+esc(t('mtWiBanner')(gw-1,rolled.data.total))+'</span>'
       +'<button type="button" data-rollpitch>'+esc(t('mtWiBack'))+'</button></div>':'')
     +'<div id="mtPitch"'+(listOn?' hidden':'')+'>'
