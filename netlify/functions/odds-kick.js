@@ -1,4 +1,4 @@
-// netlify/functions/odds-kick.js — odds-kick-2026-11-20a
+// netlify/functions/odds-kick.js — odds-kick-2026-12-27a
 //
 // Netlify scheduled function. Every 10 minutes it checks whether an odds
 // capture is due and, if so, starts the GitHub "Odds snapshot" workflow
@@ -17,6 +17,10 @@
 //   evening    21:00–21:25 Nassau, night before a morning deadline
 //                                               gw-N-evening.json
 //   kickoff    45–70m before each kickoff      gw-N-ko-YYYYMMDDTHHMMZ.json
+// Since 2026-12-27a it also starts the "FPL snapshot" workflow, for the same
+// reason: its pre-deadline window is 150 minutes and GitHub's cron often misses
+// it. Dispatched 5-148m before the deadline while either file is missing:
+//   history/fpl/<season>/pre/gw-N.json and pred/gw-N.json
 // Everything else is a no-op, so the Actions tab only gets a run when a capture
 // is actually due, and it stops as soon as the file lands. One dispatch covers
 // everything due on that tick: the script captures every open window itself.
@@ -33,7 +37,7 @@
 //   GH_DISPATCH_TOKEN  fine-grained GitHub token, repository frendod/Fpl only,
 //                      permissions: Actions = Read and write, Contents = Read.
 
-const BUILD = 'odds-kick-2026-11-20a';
+const BUILD = 'odds-kick-2026-12-27a';
 
 const OWNER = 'frendod';
 const REPO = 'Fpl';
@@ -48,6 +52,9 @@ const DEADLINE_BANDS = [
   { point: 'late',     minMins: 57,          maxMins: 173 },
   { point: 'deadline', minMins: 5,           maxMins: 23 },
 ];
+// Inside fpl-snapshot.yml's --within 150.
+const FPL_WORKFLOW = 'fpl-snapshot.yml';
+const FPL_BAND = { minMins: 5, maxMins: 148 };
 const KICKOFF_BAND = { minMins: 47, maxMins: 68 };
 
 // Same rule as odds-snapshot.mjs EVENING: 9pm Nassau the night before any
@@ -116,6 +123,30 @@ function gh(path, token, init = {}) {
   });
 }
 
+async function dispatch(workflow, what, token, log) {
+  const res = await gh(`actions/workflows/${workflow}/dispatches`, token, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ref: BRANCH }),
+  });
+  if (res.status === 204) log(`dispatched ${workflow} for: ${what}`);
+  else log(`dispatch FAILED ${res.status} (${workflow}) for: ${what} — ${await res.text()}`);
+}
+
+// Pre-deadline FPL state and predictions. Neither can be backfilled.
+async function kickFplSnapshot(next, season, token, log) {
+  if (!next || !next.deadline_time) return;
+  const m = minsUntil(next.deadline_time);
+  if (m < FPL_BAND.minMins || m > FPL_BAND.maxMins) return;
+  const missing = [];
+  for (const kind of ['pre', 'pred']) {
+    const r = await gh(`contents/history/fpl/${season}/${kind}/gw-${next.id}.json?ref=${BRANCH}`, token, { method: 'GET' });
+    if (r.status !== 200) missing.push(kind);
+  }
+  if (!missing.length) { log(`GW${next.id} FPL snapshot: already captured`); return; }
+  await dispatch(FPL_WORKFLOW, `GW${next.id} ${missing.join(' + ')} (${m}m to deadline)`, token, log);
+}
+
 export default async () => {
   const log = (...a) => console.log(`[${BUILD}]`, ...a);
   const token = process.env.GH_DISPATCH_TOKEN;
@@ -130,6 +161,8 @@ export default async () => {
 
   // 1. Deadline-relative windows, against the next gameweek.
   const next = events.find(e => e.is_next) || events.find(e => !e.finished);
+  try { await kickFplSnapshot(next, season, token, log); }
+  catch (err) { log('FPL snapshot kick failed:', err.message); }   // never block odds
   if (next && next.deadline_time) {
     const m = minsUntil(next.deadline_time);
     if (inEveningWindow(next.deadline_time)) {
@@ -177,14 +210,7 @@ export default async () => {
 
   // 4. One dispatch covers all of them. No inputs: the script reads the clock
   //    and claims every open window itself.
-  const res = await gh(`actions/workflows/${WORKFLOW}/dispatches`, token, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ref: BRANCH }),
-  });
-  const what = missing.map(d => d.label).join('; ');
-  if (res.status === 204) log(`dispatched for: ${what}`);
-  else log(`dispatch FAILED ${res.status} for: ${what} — ${await res.text()}`);
+  await dispatch(WORKFLOW, missing.map(d => d.label).join('; '), token, log);
 };
 
 export const config = { schedule: '*/10 * * * *' };
