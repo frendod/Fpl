@@ -1,4 +1,4 @@
-# .github/workflows/fpl-snapshot.yml — snapshot-2026-09-13a
+# .github/workflows/fpl-snapshot.yml — snapshot-2026-12-27a
 #
 # Captures FPL state into history/fpl/ without anyone having to remember.
 #
@@ -35,7 +35,9 @@ concurrency:
 
 jobs:
   snapshot:
-    runs-on: ubuntu-latest
+    # Pinned. ubuntu-latest moved to 26.04 in autumn 2026, which the Playwright
+    # version below has no Chromium for. Change the two together.
+    runs-on: ubuntu-24.04
     permissions:
       contents: write         # required to push the snapshot commits back
 
@@ -60,8 +62,13 @@ jobs:
         continue-on-error: true
         run: node predict-snapshot.mjs check --within 150 ${{ inputs.pred_now && '--force' || '' }} >> "$GITHUB_OUTPUT"
 
+      # continue-on-error: until snapshot-2026-12-27a a failure here ended the
+      # job before the commit step, so the pre file captured above was lost too.
+      # The last step still turns the run red.
       - name: Install headless browser
+        id: browser
         if: steps.pred.outputs.due == 'true'
+        continue-on-error: true
         run: |
           npm install --no-save --no-package-lock playwright@1.56.0
           npx playwright install --with-deps chromium
@@ -70,7 +77,8 @@ jobs:
       # A failure here must not cost the week's pre/post files, hence
       # continue-on-error: the commit step below still runs.
       - name: Capture predictions
-        if: steps.pred.outputs.due == 'true'
+        id: predcap
+        if: steps.pred.outputs.due == 'true' && steps.browser.outcome == 'success'
         continue-on-error: true
         run: node predict-snapshot.mjs capture --within 150 ${{ inputs.pred_now && '--force' || '' }}
 
@@ -88,7 +96,9 @@ jobs:
       - name: Capture post-gameweek
         run: node fpl-snapshot.mjs post
 
+      # Runs even if a step above failed: whatever was captured gets saved.
       - name: Commit any new snapshots
+        if: ${{ !cancelled() }}
         run: |
           # git status, not git diff: a new snapshot is an UNTRACKED file, and
           # git diff ignores untracked files entirely. Until snapshot-2026-09-10a
@@ -110,4 +120,11 @@ jobs:
             echo "push attempt $i failed, retrying"
             sleep 5
           done
+          exit 1
+
+      # Everything is saved by now. Fail the run so GitHub sends the email.
+      - name: Report a failed prediction capture
+        if: ${{ !cancelled() && (steps.pred.outcome == 'failure' || steps.browser.outcome == 'failure' || steps.predcap.outcome == 'failure') }}
+        run: |
+          echo "::error::Prediction capture failed. Other snapshots were still committed."
           exit 1
