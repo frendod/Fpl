@@ -1,4 +1,4 @@
-# .github/workflows/fpl-snapshot.yml — snapshot-2026-12-27a
+# .github/workflows/fpl-snapshot.yml — snapshot-2026-12-27b
 #
 # Captures FPL state into history/fpl/ without anyone having to remember.
 #
@@ -42,7 +42,11 @@ jobs:
       contents: write         # required to push the snapshot commits back
 
     steps:
+      # ref: main, not the commit that triggered the run. A queued run or a
+      # "Re-run" would otherwise start from an old copy of the repo.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
@@ -113,10 +117,13 @@ jobs:
           git add history/fpl
           git commit -m "snapshot: $(git diff --cached --name-only | tr '\n' ' ')"
           # Another run may have pushed while this one worked. Rebase and retry
-          # rather than failing — the data is append-only so there is nothing
-          # to merge, only ordering to settle.
+          # rather than failing. The entry files are rewritten in place, so they
+          # can conflict: -X theirs keeps this run's copy (in a rebase, "theirs"
+          # is the commit being replayed). Abort clears a stuck rebase so the
+          # next attempt starts clean.
           for i in 1 2 3; do
-            git pull --rebase --autostash && git push && exit 0
+            git pull --rebase --autostash -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
             echo "push attempt $i failed, retrying"
             sleep 5
           done
