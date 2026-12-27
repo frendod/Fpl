@@ -1,4 +1,4 @@
-// netlify/functions/odds-kick.js — odds-kick-2026-12-27a
+// netlify/functions/odds-kick.js — odds-kick-2026-12-27b
 //
 // Netlify scheduled function. Every 10 minutes it checks whether an odds
 // capture is due and, if so, starts the GitHub "Odds snapshot" workflow
@@ -21,6 +21,7 @@
 // reason: its pre-deadline window is 150 minutes and GitHub's cron often misses
 // it. Dispatched 5-148m before the deadline while either file is missing:
 //   history/fpl/<season>/pre/gw-N.json and pred/gw-N.json
+// 27b: a file taken before the 150m window (a manual test) counts as missing.
 // Everything else is a no-op, so the Actions tab only gets a run when a capture
 // is actually due, and it stops as soon as the file lands. One dispatch covers
 // everything due on that tick: the script captures every open window itself.
@@ -37,7 +38,7 @@
 //   GH_DISPATCH_TOKEN  fine-grained GitHub token, repository frendod/Fpl only,
 //                      permissions: Actions = Read and write, Contents = Read.
 
-const BUILD = 'odds-kick-2026-12-27a';
+const BUILD = 'odds-kick-2026-12-27b';
 
 const OWNER = 'frendod';
 const REPO = 'Fpl';
@@ -140,8 +141,13 @@ async function kickFplSnapshot(next, season, token, log) {
   if (m < FPL_BAND.minMins || m > FPL_BAND.maxMins) return;
   const missing = [];
   for (const kind of ['pre', 'pred']) {
-    const r = await gh(`contents/history/fpl/${season}/${kind}/gw-${next.id}.json?ref=${BRANCH}`, token, { method: 'GET' });
-    if (r.status !== 200) missing.push(kind);
+    const r = await gh(`contents/history/fpl/${season}/${kind}/gw-${next.id}.json?ref=${BRANCH}`, token,
+      { method: 'GET', headers: { accept: 'application/vnd.github.raw+json' } });
+    let ok = false;
+    if (r.status === 200) {
+      try { const b = (await r.json()).minutesBeforeDeadline; ok = b >= 0 && b <= 150; } catch { /* unreadable = missing */ }
+    }
+    if (!ok) missing.push(kind);
   }
   if (!missing.length) { log(`GW${next.id} FPL snapshot: already captured`); return; }
   await dispatch(FPL_WORKFLOW, `GW${next.id} ${missing.join(' + ')} (${m}m to deadline)`, token, log);
