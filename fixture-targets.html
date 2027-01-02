@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-build="targets-2026-12-22a">
+<html lang="en" data-build="targets-2027-01-02b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151c">
-<meta name="build" content="targets-2026-12-22a">
+<meta name="build" content="targets-2027-01-02b">
 <title>Fixture Targets — FPL Model</title>
 <style>
-/* targets-2026-12-22a: stamp only, so the new xP engine (xpe-2026-12-22a) is refetched.
+/* targets-2027-01-02b: # and Avg ease moved to the far right; team is the only frozen column.
+   targets-2026-12-22a: stamp only, so the new xP engine (xpe-2026-12-22a) is refetched.
    targets-2026-12-17b: player names open the score card in a pop-up (pcard.js).
    targets-2026-12-17a: player names link to the score card (index.html?player=).
    targets-2026-12-15g — companion to index.html, same token system as gw-odds.html */
@@ -69,7 +70,7 @@ th{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.12em;fo
 th.l{text-align:left;padding-left:12px}
 td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .sticky{position:sticky;left:0;background:var(--panel);z-index:1}
-td.rk{font-family:Arial,Helvetica,sans-serif;font-size:11px;width:30px}
+td.rk{font-family:Arial,Helvetica,sans-serif;font-size:11px;min-width:34px}
 td.tm{text-align:left;padding-left:10px;font-weight:600;white-space:nowrap}
 td.tm .full{font-weight:400;font-size:12px;margin-left:6px}
 td.ease{font-family:Arial,Helvetica,sans-serif;font-weight:600;min-width:92px;padding:0 10px}
@@ -83,7 +84,7 @@ td.ease{font-family:Arial,Helvetica,sans-serif;font-weight:600;min-width:92px;pa
 .chip.blank{background:transparent;color:var(--paper);border:1px dashed var(--line2);font-weight:400}
 tr.team:hover td,tr.team:hover td.sticky{background:var(--panel2)}
 tr.pl td{border-bottom:1px solid var(--line2);padding:0 0 10px}
-.picks{display:flex;gap:8px;flex-wrap:wrap;padding:2px 12px 0 40px;position:sticky;left:0;max-width:min(100%,calc(100vw - 34px))}
+.picks{display:flex;gap:8px;flex-wrap:wrap;padding:2px 12px 0 10px;position:sticky;left:0;max-width:min(100%,calc(100vw - 34px))}
 .pk{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:baseline;font-size:13px}
 .pk b{font-weight:600}
 .plink{color:inherit;text-decoration:none;cursor:pointer}.plink:hover{text-decoration:underline}
@@ -182,7 +183,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-fa
 </div>
 
 <script>
-const TARGETS_BUILD = 'targets-2026-12-22a';
+const TARGETS_BUILD = 'targets-2027-01-02b';
 
 /* ══ WHAT THIS PAGE DOES ════════════════════════════════
    One row per club, the next N gameweeks (1–10), easiest first.
@@ -566,10 +567,9 @@ function render(){
   }).sort((a,b) => b.ease - a.ease || a.tm.short.localeCompare(b.tm.short));
 
   const showPl = SHOWPL && D.model, cols = 3 + N;
-  let h = `<div class="tablewrap"><table><thead><tr><th class="sticky">#</th><th class="l sticky" style="left:30px">${t('team')}</th><th>${t('avgEase')}</th>${win.map(g => `<th>${gwHead(g)}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<div class="tablewrap"><table><thead><tr><th class="l sticky">${t('team')}</th>${win.map(g => `<th>${gwHead(g)}</th>`).join('')}<th>#</th><th>${t('avgEase')}</th></tr></thead><tbody>`;
   rows.forEach((r, i) => {
-    h += `<tr class="team"><td class="rk sticky">${i+1}</td><td class="tm sticky" style="left:30px">${esc(r.tm.short)}<span class="full">${esc(r.tm.name)}</span></td>
-      <td class="ease">${r.ease.toFixed(2)}<div class="bar"><i style="width:${Math.max(0, Math.min(100, (r.ease-1)/4*100))}%"></i></div></td>`;
+    h += `<tr class="team"><td class="tm sticky">${esc(r.tm.short)}<span class="full">${esc(r.tm.name)}</span></td>`;
     for (const c of r.cells){
       if (!c.length){ h += `<td><div class="cell"><span class="chip blank">–</span></div></td>`; continue; }
       h += `<td><div class="cell">${c.map(s => {
@@ -579,7 +579,8 @@ function render(){
         return `<span class="chip${s.mkt ? ' mkt' : ''}${band(d) === 3 ? ' mid' : ''}" style="background:${COL[band(d)]}" title="${esc(tip)}">${esc(o.short)}<small>${s.home ? 'H' : 'A'}</small></span>`;
       }).join('')}</div></td>`;
     }
-    h += '</tr>';
+    h += `<td class="rk">${i+1}</td>
+      <td class="ease">${r.ease.toFixed(2)}<div class="bar"><i style="width:${Math.max(0, Math.min(100, (r.ease-1)/4*100))}%"></i></div></td></tr>`;
     if (showPl){
       h += `<tr class="pl"><td colspan="${cols}"><div class="picks">${r.top.length ? r.top.map(p => {
         const risky = p.xm < 60 || p.st !== 'a';
